@@ -82,6 +82,27 @@ class MigrationTest {
         }
     }
 
+    @Test fun `version 2 data survives the migration to version 3 and income works`() = runBlocking {
+        val file = context.getDatabasePath("migration-test-v2.db")
+        createFromSchema(2, file)
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("INSERT INTO expenses (id, totalPaise, occurredAtUtcMillis, zoneId, merchantId, paymentMethodId, note, needsReview, createdAt, updatedAt, deletedAt) " +
+                "VALUES (1, 5000, 1000, 'Asia/Kolkata', NULL, NULL, 'kept', 0, 1, 1, NULL)")
+        }
+        val room = Room.databaseBuilder(context, AppDatabase::class.java, file.path).allowMainThreadQueries().build()
+        try {
+            assertEquals("kept", room.expenseDao().getWithDetails(1)!!.expense.note)
+            val id = room.incomeDao().insert(
+                IncomeEntity(amountPaise = 5_000_000, source = IncomeSource.SALARY, occurredAtUtcMillis = 10, zoneId = "Asia/Kolkata", createdAt = 1, updatedAt = 1)
+            )
+            assertEquals(1, room.incomeDao().observeRange(0, 100).first().size)
+            assertEquals(IncomeSource.SALARY, room.incomeDao().get(id)!!.source)
+        } finally {
+            room.close()
+            file.delete()
+        }
+    }
+
     @Test fun `a deleted expense lets its invoice be imported again`() = runBlocking {
         val room = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         try {
