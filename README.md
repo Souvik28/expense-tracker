@@ -1,23 +1,48 @@
 # Expense Tracker
 
-A personal, offline expense tracker for Android, built for Indian users (INR).
+A personal, offline expense tracker for Android, built for Indian users (INR). All data stays on the device. There is no account, no server and no bank link.
 
-## Planned features
-- Fast manual expense entry with date and time
-- Split mixed orders (Blinkit, Zepto, Instamart) across categories
-- Food delivery, dining out and grocery tracking
-- EMI plans with installments and reminders
-- Income, SIP and mutual fund tracking (as savings)
-- Reports for 1 month, 3 months, 6 months, year and Indian financial year
+## What works today
+- Quick add: amount on a built-in keypad, category, save. Date and time default to now and can be changed.
+- Indian number format (₹1,23,456.00). Amounts are stored as whole paise, never as floating point.
+- Merchants with suggestions. The app remembers each merchant's last category.
+- Split one order across categories, for example a Blinkit order into groceries, snacks and household items. Delivery fees and discounts are separate lines, and the items must add up to the amount paid.
+- "Apply usual split" reuses a mixed merchant's last split. Unsplit orders from mixed merchants go to a Needs review list.
+- Tags such as #impulse, #needed and #treat.
+- Month-by-month list grouped by day, with filters by category, merchant and tag. Swipe to delete, with Undo.
+- Manage categories (groups, Need, Want or Savings, archive) and merchants (mixed flag, rename).
+- Dark and light themes, haptics, press and list animations that respect the system "remove animations" setting, and TalkBack support.
+
+## Planned
+- EMI plans across cards and lenders, with reminders (spec ready in `.kiro/specs/emi/`)
+- Budgets and reports for 1 month, 3 months, 6 months, calendar year and Indian financial year
+- Income, SIP and mutual fund tracking as savings
 - Rule-based budgeting suggestions
-- Export to CSV/XLSX and share through WhatsApp or any app
+- Export to CSV or XLSX (opens in Google Sheets) and sharing through WhatsApp or any app
+- App lock, encrypted backup and a home-screen widget
 
-All data stays on the device.
+## Tech
+Kotlin, Jetpack Compose with Material 3, MVVM, Room, Hilt, Navigation Compose and DataStore. `minSdk` 24 (Android 7.0), `targetSdk` 37. Core library desugaring provides `java.time` on older devices. Fonts: Inter (SIL Open Font License, see `licenses/`).
 
-## Development
-Specs live in `.kiro/specs/`. Project conventions live in `.kiro/steering/`.
+## Build and test
+Requirements: Android Studio with its bundled JDK, and Android SDK 37.
 
-Requirements: Android Studio, JDK 17 or later. Open the project and run the `app` module.
+```
+./gradlew assembleDebug                 # build the app
+./gradlew testDebugUnitTest             # JVM and Robolectric tests, no device needed
+./gradlew connectedDebugAndroidTest     # UI tests on a running emulator or device
+./gradlew lintDebug                     # Android lint
+```
+
+On Windows, use `gradlew.bat`. Keep the emulator screen unlocked while UI tests run.
+
+## Project layout
+- `domain/`: money, split logic, models, use cases. Plain Kotlin.
+- `data/`: Room database, repositories, default categories.
+- `ui/`: Compose screens, theme and shared components.
+- `.kiro/specs/`: requirements, design and tasks for each feature.
+- `.kiro/steering/`: product, tech, design and workflow rules.
+- `.kiro/skills/`: repeatable workflows for working on this project.
 
 ## License
 Apache-2.0

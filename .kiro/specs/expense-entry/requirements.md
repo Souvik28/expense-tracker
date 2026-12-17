@@ -61,14 +61,18 @@ Acceptance criteria
 1. The system SHALL list expenses newest first, grouped by day, with the daily total.
 2. WHEN the user deletes an expense THEN the system SHALL offer Undo for a few seconds.
 3. WHEN the user edits an expense THEN the system SHALL keep its original creation time.
+4. WHEN a screen reader is on THEN the system SHALL offer Delete as an accessibility action on each expense, because swipe gestures are not available.
+5. Daily and monthly totals SHALL leave out lines in Savings categories.
 
 ### 6. Tags
 Acceptance criteria
 1. The user MAY add tags such as #impulse, #needed and #treat to an expense.
-2. The system SHALL allow filtering the list by tag, category, merchant and date range.
+2. The system SHALL allow filtering the list by tag, category and merchant, and SHALL show one month at a time with controls to move between months. Custom date ranges are covered by the reporting engine.
 
 ## Non-functional
 - Works fully offline, on API 24 and above.
 - Add screen opens in under 300 ms on a mid-range device.
 - Amount input supports Indian digit grouping while typing.
 - Screens support TalkBack, 48dp touch targets and font scaling.
+- Animations are skipped when the system animator duration scale is 0.
+- Financial data is excluded from Android cloud backup and device transfer.

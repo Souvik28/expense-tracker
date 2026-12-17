@@ -25,3 +25,4 @@ google-services.json
 **/build/
 build.log
 .kotlin/
+android-test.log

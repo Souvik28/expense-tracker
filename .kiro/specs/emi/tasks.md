@@ -1,6 +1,12 @@
 # EMI: Tasks
 
-Prerequisite: expense-entry tasks 1 to 8 are done (build setup, theme, Money, Room database, DI and navigation).
+Prerequisite: the expense-entry spec is complete (build setup, theme, Money, Room database version 1, DI, navigation and the shared UI components).
+
+Notes from the current code:
+- `PaymentMethodType` already has CREDIT_CARD, DEBIT_CARD, UPI, CASH, BANK_LOAN, NBFC and OTHER. EMI only adds fields to `PaymentMethodEntity`.
+- The database is at version 1 with an exported schema in `app/schemas/`. Task 3 must add a migration to version 2 and a migration test, not a destructive fallback.
+- The EMI categories (Car EMI, Credit card EMI and so on) and "Bank charges and interest" are already seeded.
+- Screens use `AppCard`, `bouncyClickable`, `revealOnEnter` and `AnimatedAmountText` from `ui/components`, and UI tests find controls through `ui/TestTags.kt`.
 
 - [ ] 1. Implement `EmiCalculator` (EMI, tenure, principal and rate solving, `BigDecimal`, half-up rounding to paise). Unit tests against known loan examples and the zero-rate case. _Requirements: 2.2, Non-functional_
 - [ ] 2. Implement `ScheduleGenerator` (installments, month-end due-day clamping, last installment clears the balance). Unit tests. _Requirements: 2.3_
