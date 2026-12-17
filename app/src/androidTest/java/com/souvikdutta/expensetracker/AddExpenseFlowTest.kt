@@ -3,6 +3,9 @@ package com.souvikdutta.expensetracker
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -48,16 +51,57 @@ class AddExpenseFlowTest {
         compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun pickCategory(name: String) {
-        waitForText(name)
-        compose.onNodeWithText(name).performClick()
+    private fun waitForTag(tag: String) = compose.waitUntil(5_000) {
+        compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** Requirement 7.1: a suggested category is one tap on the add screen. */
+    private fun pickSuggested(name: String) {
+        waitForTag(TestTags.categoryChip(name))
+        compose.onNodeWithTag(TestTags.categoryChip(name)).performClick()
+    }
+
+    @Test fun searchFindsFuelForPetrolAndSaves() {
+        compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
+        tapKeys("500")
+        compose.onNodeWithTag(TestTags.CATEGORY_MORE).performClick()
+        waitForTag(TestTags.CATEGORY_SEARCH)
+        compose.onNodeWithTag(TestTags.CATEGORY_SEARCH).performTextInput("petrol")
+        waitForTag(TestTags.categoryRow("Fuel"))
+        compose.onNodeWithTag(TestTags.categoryRow("Fuel")).performClick()
+        // The sheet closes and Fuel is the selected suggestion.
+        waitForTag(TestTags.categoryChip("Fuel"))
+        compose.onNodeWithTag(TestTags.categoryChip("Fuel")).assertIsSelected()
+        compose.onNodeWithTag(TestTags.SAVE_BUTTON).performClick()
+        waitForText("Fuel")
+        waitForText("₹500.00")
+    }
+
+    @Test fun groupTileOpensItsCategories() {
+        compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
+        compose.onNodeWithTag(TestTags.CATEGORY_MORE).performClick()
+        waitForTag(TestTags.groupTile("Health and fitness"))
+        compose.onNodeWithTag(TestTags.groupTile("Health and fitness")).performClick()
+        waitForTag(TestTags.categoryRow("Gym membership"))
+        compose.onNodeWithTag(TestTags.categoryRow("Gym membership")).performClick()
+        waitForTag(TestTags.categoryChip("Gym membership"))
+        compose.onNodeWithTag(TestTags.categoryChip("Gym membership")).assertIsSelected()
+    }
+
+    @Test fun searchWithNoMatchOffersToClear() {
+        compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
+        compose.onNodeWithTag(TestTags.CATEGORY_MORE).performClick()
+        waitForTag(TestTags.CATEGORY_SEARCH)
+        compose.onNodeWithTag(TestTags.CATEGORY_SEARCH).performTextInput("zzzz")
+        waitForText("No matching category")
+        compose.onNodeWithText("Clear search").performClick()
+        waitForTag(TestTags.groupTile("Transport"))
     }
 
     @Test fun quickAddShowsTheExpenseInTheList() {
         compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
         tapKeys("731")
-        compose.onNodeWithTag(TestTags.CATEGORY_BUTTON).performClick()
-        pickCategory("Groceries")
+        pickSuggested("Groceries")
         compose.onNodeWithTag(TestTags.SAVE_BUTTON).performClick()
 
         compose.waitUntil(5_000) {
@@ -72,8 +116,7 @@ class AddExpenseFlowTest {
     @Test fun deleteWithAccessibilityActionThenUndo() {
         compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
         tapKeys("42")
-        compose.onNodeWithTag(TestTags.CATEGORY_BUTTON).performClick()
-        pickCategory("Groceries")
+        pickSuggested("Groceries")
         compose.onNodeWithTag(TestTags.SAVE_BUTTON).performClick()
         waitForText("₹42.00")
 
@@ -97,7 +140,8 @@ class AddExpenseFlowTest {
         tapKeys("850")
         compose.onNodeWithTag(TestTags.SPLIT_SWITCH).performClick()
         compose.onNodeWithTag(TestTags.LINE_CATEGORY).performClick()
-        pickCategory("Groceries")
+        waitForTag("picker_" + TestTags.categoryChip("Groceries"))
+        compose.onNodeWithTag("picker_" + TestTags.categoryChip("Groceries")).performClick()
         // The first item starts with the full amount, so the order is balanced.
         waitForText("Balanced", substring = true)
         compose.onNodeWithTag(TestTags.ADD_LINE).performClick()

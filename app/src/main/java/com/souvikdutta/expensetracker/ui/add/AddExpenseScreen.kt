@@ -1,6 +1,5 @@
 package com.souvikdutta.expensetracker.ui.add
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,6 +59,7 @@ import com.souvikdutta.expensetracker.ui.TestTags
 import com.souvikdutta.expensetracker.ui.components.AppCard
 import com.souvikdutta.expensetracker.ui.components.bouncyClickable
 import com.souvikdutta.expensetracker.ui.components.CategoryPickerSheet
+import com.souvikdutta.expensetracker.ui.components.CategorySuggestionRow
 import com.souvikdutta.expensetracker.ui.components.DatePickerDialogFor
 import com.souvikdutta.expensetracker.ui.components.Keypad
 import com.souvikdutta.expensetracker.ui.components.TimePickerDialogFor
@@ -141,10 +141,12 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
             }
 
             if (!state.splitEnabled) {
-                CategoryButton(
-                    label = state.categoryId?.let { names[it] } ?: "Choose category",
+                CategorySuggestionRow(
+                    suggestions = state.suggestions,
+                    selectedId = state.categoryId,
                     isError = state.categoryError,
-                    onClick = { picker = Picker.Main },
+                    onPick = vm::onCategory,
+                    onMore = { picker = Picker.Main },
                 )
             }
 
@@ -189,11 +191,25 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
 
     when (val p = picker) {
         Picker.None -> Unit
-        Picker.Main -> CategoryPickerSheet(state.groups, state.categoryId, { vm.onCategory(it); picker = Picker.None }, { picker = Picker.None })
-        is Picker.ForLine -> CategoryPickerSheet(
-            state.groups, state.lines.firstOrNull { it.key == p.key }?.categoryId,
-            { vm.onLineCategory(p.key, it); picker = Picker.None }, { picker = Picker.None },
+        Picker.Main -> CategoryPickerSheet(
+            groups = state.groups,
+            suggestions = state.suggestions,
+            selectedId = state.categoryId,
+            search = state::searchCategories,
+            onPick = { vm.onCategory(it); picker = Picker.None },
+            onDismiss = { picker = Picker.None },
         )
+        is Picker.ForLine -> {
+            val selected = state.lines.firstOrNull { it.key == p.key }?.categoryId
+            CategoryPickerSheet(
+                groups = state.groups,
+                suggestions = state.lineSuggestions(selected),
+                selectedId = selected,
+                search = state::searchCategories,
+                onPick = { vm.onLineCategory(p.key, it); picker = Picker.None },
+                onDismiss = { picker = Picker.None },
+            )
+        }
     }
     if (showDate) DatePickerDialogFor(state.occurredAt, state.zoneId, { vm.onDateTime(it); showDate = false }, { showDate = false })
     if (showTime) TimePickerDialogFor(state.occurredAt, state.zoneId, { vm.onDateTime(it); showTime = false }, { showTime = false })
@@ -243,15 +259,6 @@ private fun PaymentChip(state: AddExpenseUiState, vm: AddExpenseViewModel) {
     }
 }
 
-@Composable
-private fun CategoryButton(label: String, isError: Boolean, onClick: () -> Unit) {
-    val color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(TestTags.CATEGORY_BUTTON),
-        border = BorderStroke(1.dp, if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
-    ) { Text(label, color = color, modifier = Modifier.weight(1f)) }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

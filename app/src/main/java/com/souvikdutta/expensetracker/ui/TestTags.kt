@@ -4,9 +4,18 @@ package com.souvikdutta.expensetracker.ui
 object TestTags {
     const val ADD_EXPENSE_FAB = "add_expense_fab"
     const val SAVE_BUTTON = "save_button"
-    const val CATEGORY_BUTTON = "category_button"
+    const val CATEGORY_MORE = "category_more"
+    const val CATEGORY_SEARCH = "category_search"
     const val SPLIT_SWITCH = "split_switch"
     const val ADD_LINE = "add_line"
     const val LINE_CATEGORY = "line_category"
     const val MONTH_TOTAL = "month_total"
+
+    /** A suggested category chip, on the add screen or in the picker. */
+    fun categoryChip(name: String) = "category_chip:$name"
+
+    /** A category row in search results or inside a group. */
+    fun categoryRow(name: String) = "category_row:$name"
+
+    fun groupTile(name: String) = "group_tile:$name"
 }

@@ -18,8 +18,8 @@
 
 - [x] 16. `CategorySuggester` and `CategorySearch` with synonyms in `DefaultCategories`, and the category usage DAO query. Unit and Room tests. _Requirements: 7.2, 7.3, 7.6_
 - [x] 17. Suggestions in `AddExpenseUiState` for the main category and for split lines. ViewModel tests. _Requirements: 7.1, 7.2, 7.3, 7.8_
-- [ ] 18. `CategorySuggestionRow` on the add screen and the new `CategoryPickerSheet` (search, suggested, group grid, drill-down, empty search state), with group icons and previews. _Requirements: 7.1, 7.4, 7.5, 7.6, 7.7, 7.9_
-- [ ] 19. Instrumented tests: pick a suggested category in one tap, and find "Fuel" by searching "petrol". _Requirements: 7.1, 7.6_
+- [x] 18. `CategorySuggestionRow` on the add screen and the new `CategoryPickerSheet` (search, suggested, group grid, drill-down, empty search state), with group icons and previews. _Requirements: 7.1, 7.4, 7.5, 7.6, 7.7, 7.9_
+- [x] 19. Instrumented tests: pick a suggested category in one tap, and find "Fuel" by searching "petrol". _Requirements: 7.1, 7.6_
 
 Each task ends with a passing build and tests, and one Conventional Commit.
 

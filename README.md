@@ -5,6 +5,7 @@ A personal, offline expense tracker for Android, built for Indian users (INR). A
 ## What works today
 - Quick add: amount on a built-in keypad, category, save. Date and time default to now and can be changed.
 - Indian number format (₹1,23,456.00). Amounts are stored as whole paise, never as floating point.
+- One-tap category suggestions based on the merchant and your recent use. "More" opens search (understands words like petrol, netflix, jio, maid) and a grid of category groups, so there is no long list to scroll.
 - Merchants with suggestions. The app remembers each merchant's last category.
 - Split one order across categories, for example a Blinkit order into groceries, snacks and household items. Delivery fees and discounts are separate lines, and the items must add up to the amount paid.
 - "Apply usual split" reuses a mixed merchant's last split. Unsplit orders from mixed merchants go to a Needs review list.
