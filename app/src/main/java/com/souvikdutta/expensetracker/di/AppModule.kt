@@ -39,12 +39,10 @@ object DatabaseModule {
     @Provides fun expenseDao(db: AppDatabase): ExpenseDao = db.expenseDao()
     @Provides fun invoiceDao(db: AppDatabase): com.souvikdutta.expensetracker.data.db.InvoiceDao = db.invoiceDao()
 
-    /** App settings, such as the invoices folder. One instance per process, as DataStore requires. */
+    /** App settings, such as the invoices folder. */
     @Provides @Singleton
     fun settings(@ApplicationContext context: Context): androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> =
-        androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
-            produceFile = { java.io.File(context.filesDir, "datastore/settings.preferences_pb") },
-        )
+        SettingsStore.get(context)
 
     /** UTC clock. Screens convert to the user's zone for display. */
     @Provides @Singleton
@@ -59,4 +57,19 @@ abstract class RepositoryModule {
     @Binds abstract fun categories(impl: CategoryRepositoryImpl): CategoryRepository
     @Binds abstract fun paymentMethods(impl: PaymentMethodRepositoryImpl): PaymentMethodRepository
     @Binds abstract fun invoices(impl: com.souvikdutta.expensetracker.data.repo.InvoiceRepositoryImpl): com.souvikdutta.expensetracker.domain.repository.InvoiceRepository
+}
+
+/**
+ * DataStore allows only one instance per file in a process. Hilt can build its graph more than once in a
+ * process (for example in instrumented tests), so the instance lives here rather than in the graph.
+ */
+object SettingsStore {
+    @Volatile private var instance: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>? = null
+
+    fun get(context: Context): androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> =
+        instance ?: synchronized(this) {
+            instance ?: androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+                produceFile = { java.io.File(context.applicationContext.filesDir, "datastore/settings.preferences_pb") },
+            ).also { instance = it }
+        }
 }

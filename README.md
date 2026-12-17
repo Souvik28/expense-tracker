@@ -1,6 +1,6 @@
 # Expense Tracker
 
-A personal, offline expense tracker for Android, built for Indian users (INR). All data stays on the device. There is no account, no server and no bank link.
+A personal expense tracker for Android, built for Indian users (INR). All data stays on the device. There is no account, no server and no bank link. The only network use is downloading an invoice from a link you share with the app.
 
 ## What works today
 - Quick add: amount on a built-in keypad, category, save. Date and time default to now and can be changed.
@@ -9,6 +9,7 @@ A personal, offline expense tracker for Android, built for Indian users (INR). A
 - Merchants with suggestions. The app remembers each merchant's last category.
 - Split one order across categories, for example a Blinkit order into groceries, snacks and household items. Delivery fees and discounts are separate lines, and the items must add up to the amount paid.
 - "Apply usual split" reuses a mixed merchant's last split. Unsplit orders from mixed merchants go to a Needs review list.
+- Invoice import: share or paste a Blinkit invoice link, share or pick a PDF (for example from Swiggy Instamart), or save PDFs into a folder such as Download/Invoices. The app reads the invoice on the phone, puts each item in a category, adds fees on their own line, and shows it for review before saving. Corrections are remembered for next time, the same invoice is never imported twice, and folder files are deleted after saving.
 - Tags such as #impulse, #needed and #treat.
 - Month-by-month list grouped by day, with filters by category, merchant and tag. Swipe to delete, with Undo.
 - Manage categories (groups, Need, Want or Savings, archive) and merchants (mixed flag, rename).
@@ -23,7 +24,7 @@ A personal, offline expense tracker for Android, built for Indian users (INR). A
 - App lock, encrypted backup and a home-screen widget
 
 ## Tech
-Kotlin, Jetpack Compose with Material 3, MVVM, Room, Hilt, Navigation Compose and DataStore. `minSdk` 24 (Android 7.0), `targetSdk` 37. Core library desugaring provides `java.time` on older devices. Fonts: Inter (SIL Open Font License, see `licenses/`).
+Kotlin, Jetpack Compose with Material 3, MVVM, Room, Hilt, Navigation Compose, DataStore and PdfBox-Android (Apache-2.0) for reading invoices. `minSdk` 24 (Android 7.0), `targetSdk` 37. Core library desugaring provides `java.time` on older devices. Fonts: Inter (SIL Open Font License, see `licenses/`).
 
 ## Build and test
 Requirements: Android Studio with its bundled JDK, and Android SDK 37.

@@ -10,7 +10,7 @@ Prerequisite: the expense-entry spec is complete. Real invoices stay outside the
 - [x] 6. PdfBox-Android text extraction, `InvoiceDownloader` with the host allowlist and limits, link extraction, `INTERNET` permission. JVM tests for URL rules. _Requirements: 2.1, 3.1 to 3.6_
 - [x] 7. `InvoiceFolder` (choose, persist, scan, delete, release) with DataStore. _Requirements: 5.1 to 5.5_
 - [x] 8. Import screen and review screen, share intents, home entry point and waiting banner. ViewModel tests. _Requirements: 3.1, 3.4, 4.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3_
-- [ ] 9. Instrumented test of the review and save flow, then update the README.
+- [x] 9. Instrumented test of the review and save flow, then update the README.
 - [ ] 10. Blinkit and Zepto layouts, once a sample of each is available. _Requirements: 2.2, 2.3_
 
 Each task ends with a passing build and tests, and one Conventional Commit.
