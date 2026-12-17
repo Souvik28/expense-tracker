@@ -67,6 +67,21 @@ interface TagDao {
 }
 
 @Dao
+interface InvoiceDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertRule(rule: ItemRuleEntity)
+    @Query("SELECT * FROM item_rules") suspend fun rules(): List<ItemRuleEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun recordImport(record: ImportedInvoiceEntity): Long
+
+    /** The import for [key] whose expense still exists. A deleted expense lets the invoice be imported again. */
+    @Query(
+        "SELECT i.* FROM imported_invoices i JOIN expenses e ON e.id = i.expenseId " +
+            "WHERE i.invoiceKey = :key AND e.deletedAt IS NULL LIMIT 1"
+    )
+    suspend fun findLiveImport(key: String): ImportedInvoiceEntity?
+}
+
+@Dao
 interface ExpenseDao {
     @Insert suspend fun insertExpense(expense: ExpenseEntity): Long
     @Update suspend fun updateExpense(expense: ExpenseEntity)

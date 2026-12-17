@@ -37,6 +37,7 @@ object DatabaseModule {
     @Provides fun paymentMethodDao(db: AppDatabase): PaymentMethodDao = db.paymentMethodDao()
     @Provides fun tagDao(db: AppDatabase): TagDao = db.tagDao()
     @Provides fun expenseDao(db: AppDatabase): ExpenseDao = db.expenseDao()
+    @Provides fun invoiceDao(db: AppDatabase): com.souvikdutta.expensetracker.data.db.InvoiceDao = db.invoiceDao()
 
     /** UTC clock. Screens convert to the user's zone for display. */
     @Provides @Singleton

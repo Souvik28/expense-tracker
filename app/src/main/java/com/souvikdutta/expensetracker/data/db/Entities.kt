@@ -115,6 +115,32 @@ data class TagEntity(
 )
 data class ExpenseTagCrossRef(val expenseId: Long, val tagId: Long)
 
+/** A category the user taught for an invoice item name (smart-split requirement 1.3). Added in version 2. */
+@Entity(
+    tableName = "item_rules",
+    foreignKeys = [ForeignKey(CategoryEntity::class, ["id"], ["categoryId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("categoryId")],
+)
+data class ItemRuleEntity(
+    @PrimaryKey val normalizedName: String,
+    val categoryId: Long,
+    val updatedAt: Long,
+)
+
+/** An invoice that was imported, so it is not imported twice (smart-split requirement 6.4). Added in version 2. */
+@Entity(
+    tableName = "imported_invoices",
+    foreignKeys = [ForeignKey(ExpenseEntity::class, ["id"], ["expenseId"], onDelete = ForeignKey.SET_NULL)],
+    indices = [Index(value = ["invoiceKey"], unique = true), Index("expenseId")],
+)
+data class ImportedInvoiceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** "MERCHANT:INVOICE_NO", or "sha256:<hex>" of the file when there is no invoice number. */
+    val invoiceKey: String,
+    val expenseId: Long?,
+    val importedAt: Long,
+)
+
 /** Result row of [ExpenseDao.observeCategoryUsage]. */
 data class CategoryUsageRow(val categoryId: Long, val uses: Int, val lastUsedMillis: Long)
 
