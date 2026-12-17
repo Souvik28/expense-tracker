@@ -13,9 +13,9 @@ data class PeriodReport(
     val byCategory: List<Slice>, val byGroup: List<Slice>,
     val need: Money, val want: Money,
     val daily: List<DayAmount>,            // one entry per day in the range
-    val topMerchants: List<Slice>,
+    val byMerchant: List<Slice>,           // includes a "No merchant" bucket so it adds up to spent
     val expenseCount: Int,
-) { val left get() = income - spent }
+) { val left get() = income - spent; fun topMerchants(max: Int): List<Slice>; val highestDay: DayAmount? }
 
 object ReportEngine {
     fun build(range, zone, expenses, incomes, categories, groups): PeriodReport
