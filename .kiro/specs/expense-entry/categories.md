@@ -12,16 +12,17 @@ Format: Group, then categories. N = Need, W = Want, S = Savings. The user can ch
 - Sweets and treats (W)
 
 ## Housing and utilities
-- Rent (N)
+- House rent (N)
 - Maintenance and society charges (N)
 - Electricity bill (N)
 - Water bill (N)
 - Cooking gas (N)
 - Wifi and broadband (N)
 - Mobile and telephone (N)
+- Other utilities (N)
 - Household items and supplies (N)
-- Home repairs (N)
-- Domestic help (N)
+- Home repairs and maintenance work (N)
+- Maid and domestic help (N)
 
 ## Loans and EMI
 - Car EMI (N)

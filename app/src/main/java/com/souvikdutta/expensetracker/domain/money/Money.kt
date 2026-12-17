@@ -29,6 +29,12 @@ value class Money(val paise: Long) : Comparable<Money> {
         return sb.toString()
     }
 
+    /** Plain decimal text for input fields, for example "600.00". */
+    fun toPlainString(): String {
+        val abs = kotlin.math.abs(paise)
+        return "${abs / 100}.${(abs % 100).toString().padStart(2, '0')}"
+    }
+
     override fun toString() = format()
 
     companion object {
@@ -55,7 +61,8 @@ value class Money(val paise: Long) : Comparable<Money> {
             return Money(paise)
         }
 
-        private fun groupIndian(digits: String): String {
+        /** Groups a string of digits the Indian way: 12,34,567. */
+        fun groupIndian(digits: String): String {
             if (digits.length <= 3) return digits
             val last3 = digits.takeLast(3)
             val head = digits.dropLast(3)
