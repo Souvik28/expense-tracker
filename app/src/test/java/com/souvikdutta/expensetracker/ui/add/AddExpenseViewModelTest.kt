@@ -255,6 +255,56 @@ class AddExpenseViewModelTest {
         assertEquals(listOf("impulse"), allExpenses().single().tags)
     }
 
+    @Test fun `new user sees starter suggestions`() {
+        val vm = viewModel().also { it.ready() }
+        assertEquals(
+            com.souvikdutta.expensetracker.domain.category.CategorySuggester.STARTERS,
+            vm.state.value.suggestions.map { it.name },
+        )
+    }
+
+    @Test fun `suggestions follow the merchant and recent use, and the selected category is shown first`() {
+        val first = viewModel().also { it.ready() }
+        first.type("250"); first.onMerchantText("Zomato"); first.onCategory(household); first.onSave()
+        first.await({ it.saved }) {}
+
+        val second = viewModel().also { it.ready() }
+        second.await({ it.categoryUsage.isNotEmpty() }) {}
+        assertEquals(household, second.state.value.suggestions.first().id) // used recently
+        second.onMerchantText("Zomato")
+        second.await({ it.matchedMerchant != null }) { s -> assertEquals(household, s.suggestions.first().id) }
+
+        second.onCategory(categories.let { runBlocking { it.findByName("Gifts")!!.id } })
+        assertEquals("Gifts", second.state.value.suggestions.first().name)
+        assertTrue(second.state.value.suggestions.size <= 6)
+    }
+
+    @Test fun `split line suggestions lead with the usual split and include the fee category`() {
+        val first = viewModel().also { it.ready() }
+        first.type("1000"); first.onMerchantText("Blinkit"); first.onSplitToggle(true)
+        val l = first.state.value.lines.single()
+        first.onLineCategory(l.key, snacks); first.onSelectLine(l.key)
+        repeat(4) { first.onKey(com.souvikdutta.expensetracker.domain.money.AmountInput.BACKSPACE) }
+        first.type("700")
+        first.onAddLine(); val b = first.state.value.lines.last(); first.onLineCategory(b.key, groceries); first.type("300")
+        first.onSave(); first.await({ it.saved }) {}
+
+        val second = viewModel().also { it.ready() }
+        second.onMerchantText("Blinkit")
+        second.await({ it.matchedMerchant?.usualSplit?.isNotEmpty() == true }) { s ->
+            val names = s.lineSuggestions(null).map { it.name }
+            assertEquals(listOf("Snacks and beverages", "Groceries"), names.take(2))
+            assertTrue(com.souvikdutta.expensetracker.data.seed.DefaultCategories.DELIVERY_FEES in names)
+        }
+    }
+
+    @Test fun `search finds categories by synonym with their group`() {
+        val vm = viewModel().also { it.ready() }
+        val hit = vm.state.value.searchCategories("petrol").first()
+        assertEquals("Fuel", hit.category.name)
+        assertEquals("Transport", hit.group?.name)
+    }
+
     @Test fun `editing loads the saved expense and keeps its creation time`() {
         val vm = viewModel().also { it.ready() }
         vm.type("120.50"); vm.onCategory(groceries); vm.onSave(); vm.await({ it.saved }) {}

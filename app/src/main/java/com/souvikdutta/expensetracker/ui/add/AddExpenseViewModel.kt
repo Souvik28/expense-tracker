@@ -4,6 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.souvikdutta.expensetracker.data.seed.DefaultCategories
+import com.souvikdutta.expensetracker.domain.category.CategoryMatch
+import com.souvikdutta.expensetracker.domain.category.CategorySearch
+import com.souvikdutta.expensetracker.domain.category.CategorySuggester
+import com.souvikdutta.expensetracker.domain.category.CategoryUsage
 import com.souvikdutta.expensetracker.domain.model.Category
 import com.souvikdutta.expensetracker.domain.model.CategoryGroup
 import com.souvikdutta.expensetracker.domain.model.ExpenseDraft
@@ -31,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
@@ -71,6 +76,8 @@ data class AddExpenseUiState(
     val lines: List<LineUi> = emptyList(),
     val target: KeypadTarget = KeypadTarget.Total,
     val groups: List<CategoryGroupUi> = emptyList(),
+    val categories: List<Category> = emptyList(),
+    val categoryUsage: List<CategoryUsage> = emptyList(),
     val paymentMethods: List<PaymentMethod> = emptyList(),
     val knownTags: List<Tag> = emptyList(),
     val feeCategoryId: Long? = null,
@@ -88,6 +95,26 @@ data class AddExpenseUiState(
     val splitBalanced: Boolean get() = remaining?.isZero == true
     val splitError: Boolean get() = showErrors && splitEnabled && (lines.any { it.categoryId == null || it.amount?.isZero != false } || !splitBalanced)
     val canApplyUsualSplit: Boolean get() = splitEnabled && total != null && matchedMerchant?.usualSplit?.isNotEmpty() == true
+
+    /** Quick picks for the main category (requirement 7.2, 7.3). The selected category is always shown first. */
+    val suggestions: List<Category> get() = withSelectedFirst(
+        CategorySuggester.suggest(categories, matchedMerchant, categoryUsage), categoryId,
+    )
+
+    /** Quick picks for a split line: the merchant's usual split first, then the fee category (requirement 7.8). */
+    fun lineSuggestions(selectedId: Long?): List<Category> {
+        val base = CategorySuggester.suggest(categories, matchedMerchant, categoryUsage, preferSplit = true, limit = CategorySuggester.MAX - 1)
+        val fee = categories.firstOrNull { it.id == feeCategoryId }
+        return withSelectedFirst((base + listOfNotNull(fee)).distinctBy { it.id }, selectedId)
+    }
+
+    fun searchCategories(query: String): List<CategoryMatch> =
+        CategorySearch.search(query, categories, groups.map { it.group }, DefaultCategories.synonyms)
+
+    private fun withSelectedFirst(list: List<Category>, selectedId: Long?): List<Category> {
+        val selected = selectedId?.let { id -> categories.firstOrNull { it.id == id } } ?: return list
+        return (listOf(selected) + list.filter { it.id != selected.id }).take(CategorySuggester.MAX)
+    }
 }
 
 @HiltViewModel
@@ -110,6 +137,11 @@ class AddExpenseViewModel @Inject constructor(
     )
     val state: StateFlow<AddExpenseUiState> = _state.asStateFlow()
 
+    private companion object {
+        /** Requirement 7.2: suggestions look at the last 90 days. */
+        val SUGGESTION_WINDOW: Duration = Duration.ofDays(90)
+    }
+
     private var nextKey = 1L
     private var categoryTouched = false
 
@@ -118,11 +150,14 @@ class AddExpenseViewModel @Inject constructor(
             combine(
                 categories.observeGroups(), categories.observeActiveCategories(),
                 paymentMethods.observeActive(), expenses.observeTags(),
-            ) { groups, cats, methods, tags ->
+                expenses.observeCategoryUsage(clock.instant().minus(SUGGESTION_WINDOW)),
+            ) { groups, cats, methods, tags, usage ->
                 val byGroup = cats.groupBy { it.groupId }
                 _state.update { s ->
                     s.copy(
                         groups = groups.mapNotNull { g -> byGroup[g.id]?.let { CategoryGroupUi(g, it) } },
+                        categories = cats,
+                        categoryUsage = usage,
                         paymentMethods = methods,
                         knownTags = tags,
                         feeCategoryId = cats.firstOrNull { it.name == DefaultCategories.DELIVERY_FEES }?.id,
