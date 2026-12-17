@@ -27,7 +27,7 @@ Acceptance criteria
 **User story:** As a user, I want categories and merchants so that spending is grouped meaningfully.
 
 Acceptance criteria
-1. The system SHALL provide default categories: Groceries, Food delivery, Dining out, Snacks, Household, Transport, Bills, Health, Shopping, Entertainment, EMI, Other.
+1. The system SHALL provide default categories: Groceries, Food delivery, Dining out, Snacks, Household, Transport, Bills, Health, Shopping, Entertainment, EMI, Delivery and fees, Other.
 2. WHEN the user types a merchant name THEN the system SHALL suggest previously used merchants.
 3. WHEN the user picks a merchant used before THEN the system SHALL preselect the category last used with that merchant.
 4. The user SHALL be able to add, rename and archive categories. Archiving a category SHALL keep existing expenses linked to it.
@@ -41,6 +41,17 @@ Acceptance criteria
 3. WHEN an order is saved without a split and its merchant is flagged as mixed (for example Blinkit, Zepto, Instamart) THEN the system SHALL add it to the "Needs review" list.
 4. WHEN the user splits an order from the review list THEN the system SHALL remove it from that list.
 5. Reports SHALL count each split line under its own category and the order total once.
+
+### 4a. Mixed merchants, default splits and fees
+**User story:** As a user, I want Blinkit-style orders to be split quickly and consistently so that I do not repeat the same split every time.
+
+Acceptance criteria
+1. The user SHALL be able to flag or unflag any merchant as "mixed". Blinkit, Zepto, Instamart, BigBasket and Amazon SHALL be flagged by default.
+2. WHEN the user saves a split for a mixed merchant THEN the system SHALL store the category percentages as that merchant's default split.
+3. WHEN the user enters an amount for a mixed merchant that has a default split THEN the system SHALL offer "Apply usual split", which fills the lines by percentage and assigns any paise rounding remainder to the largest line.
+4. WHEN the user applies the usual split THEN the system SHALL let them adjust any line before saving.
+5. The user MAY record delivery, handling or surge fees and discounts as separate lines on an order. Fees SHALL be assigned to a "Delivery and fees" category by default, and discounts SHALL be entered as negative lines.
+6. The sum of all lines, including fees and discounts, SHALL equal the amount paid, and the amount paid SHALL be greater than zero.
 
 ### 5. Edit, delete and list
 Acceptance criteria
