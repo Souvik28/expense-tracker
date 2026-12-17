@@ -18,6 +18,7 @@ mockk = "1.14.13"
 coroutines = "1.10.2"
 desugarJdkLibs = "2.1.5"
 robolectric = "4.16.1"
+pdfboxAndroid = "2.0.27.0"
 testCore = "1.7.0"
 
 [libraries]
@@ -52,6 +53,7 @@ mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-test-core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "testCore" }
 

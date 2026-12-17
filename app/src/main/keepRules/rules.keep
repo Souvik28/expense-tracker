@@ -10,3 +10,5 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# PdfBox-Android: optional JPEG 2000 decoder that the app does not ship.
+-dontwarn com.gemalto.jp2.**
