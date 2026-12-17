@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
                             ExpenseListScreen(
                                 onAdd = { n.navigate(Routes.add()) },
                                 onEdit = { id -> n.navigate(Routes.add(id)) },
+                                onAddIncome = { n.navigate(Routes.income()) },
+                                onEditIncome = { id -> n.navigate(Routes.income(id)) },
                                 onReview = { n.navigate(Routes.REVIEW) },
                                 onManage = { n.navigate(Routes.MANAGE) },
                                 onImport = { n.navigate(Routes.IMPORT) },

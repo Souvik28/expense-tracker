@@ -69,6 +69,8 @@ import java.util.Locale
 fun ExpenseListScreen(
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
+    onAddIncome: () -> Unit,
+    onEditIncome: (Long) -> Unit,
     onReview: () -> Unit,
     onManage: () -> Unit,
     onImport: () -> Unit,
@@ -85,7 +87,11 @@ fun ExpenseListScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onAdd, modifier = Modifier.testTag(TestTags.ADD_EXPENSE_FAB), icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Add expense") })
+            if (state.tab == HomeTab.INCOME) {
+                ExtendedFloatingActionButton(onClick = onAddIncome, modifier = Modifier.testTag(TestTags.ADD_INCOME_FAB), icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Add income") })
+            } else {
+                ExtendedFloatingActionButton(onClick = onAdd, modifier = Modifier.testTag(TestTags.ADD_EXPENSE_FAB), icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Add expense") })
+            }
         },
     ) { padding ->
         LazyColumn(
@@ -94,6 +100,19 @@ fun ExpenseListScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { Header(state, viewModel, onManage, onImport) }
+            item { TabSwitch(state.tab, viewModel::setTab) }
+            if (state.tab == HomeTab.INCOME) {
+                incomeItems(state, onEditIncome, onDelete = { i ->
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    viewModel.deleteIncome(i.id)
+                    scope.launch {
+                        snackbar.currentSnackbarData?.dismiss()
+                        val r = snackbar.showSnackbar("Income deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                        if (r == SnackbarResult.ActionPerformed) viewModel.undoDeleteIncome(i.id)
+                    }
+                })
+                return@LazyColumn
+            }
             if (state.waitingInvoices > 0) item { InvoicesWaitingBanner(state.waitingInvoices, onImport) }
             if (state.reviewCount > 0) item { ReviewBanner(state.reviewCount, onReview) }
             item { FilterRow(state, viewModel) }
@@ -143,6 +162,7 @@ private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             AnimatedAmountText(state.monthTotal, modifier = Modifier.testTag(TestTags.MONTH_TOTAL), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface)
+            if (state.showIncomeSummary) IncomeSummary(state)
         }
     }
 }
@@ -216,9 +236,14 @@ private fun DayHeader(day: DayGroup) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeRow(modifier: Modifier, expense: Expense, names: Map<Long, String>, onClick: () -> Unit, onDelete: () -> Unit) {
+    SwipeToDelete(modifier, onDelete) { ExpenseRow(expense, names, onClick) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SwipeToDelete(modifier: Modifier, onDelete: () -> Unit, content: @Composable () -> Unit) {
     val dismiss = rememberSwipeToDismissBoxState(confirmValueChange = {
         if (it == SwipeToDismissBoxValue.EndToStart) { onDelete(); true } else false
     })
@@ -232,7 +257,7 @@ private fun SwipeRow(modifier: Modifier, expense: Expense, names: Map<Long, Stri
                 Text("Delete", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
             }
         },
-    ) { ExpenseRow(expense, names, onClick) }
+    ) { content() }
 }
 
 @Composable
