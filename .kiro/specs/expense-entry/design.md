@@ -41,6 +41,16 @@ Invariant: sum of line amounts equals `totalPaise`, and `totalPaise > 0`. It is 
 - Manage screen: categories (add, rename, move between groups, Need, Want or Savings mark, archive) and merchants (rename, mixed flag).
 - Styling follows `design.md` in steering. Shared components live in `ui/components`: `AppCard`, `Keypad`, `CategoryPickerSheet`, the date and time pickers, and the motion helpers in `Motion.kt`.
 
+## Category picker (requirement 7)
+The pattern follows common money-tracker apps: suggestions inline, then search plus a group grid with drill-down. There is no long scrolling list.
+- `domain/category/CategorySuggester`: a pure function. Input: active categories, the matched merchant (last category, usual split), usage stats and the default starter names. Output: up to 6 categories in the order of requirement 7.2.
+- `domain/category/CategorySearch`: a pure function. Normalises to lowercase and matches the start of any word in the category or group name, plus synonyms from `DefaultCategories.synonyms` (keyed by category name). Results are ordered: exact name, name prefix, word prefix, synonym, then by name.
+- Usage stats come from one DAO query over `expense_lines` joined to live expenses since a cut-off (90 days by `Clock`): `categoryId`, use count, last use. There is no schema change.
+- `ui/components/CategoryIcons`: maps the default group names to Material icons (Apache-2.0, from `material-icons-extended`; R8 removes unused icons from release builds). Unknown groups get a generic icon.
+- `CategorySuggestionRow` on the add screen: a wrapping row of `FilterChip`s with a check mark on the selected one, and a "More" chip.
+- `CategoryPickerSheet`: a search field, then either search results or the browse view. Browse shows "Suggested" chips and a 3-column grid of group tiles (icon in a tinted circle, group name, category count). Tapping a tile switches the sheet to that group's categories as 48 dp rows with a check on the selected one and a back arrow. The switch animates with `AnimatedContent`, which snaps when animations are off.
+- The split editor's line button opens the same sheet. Its suggestions come from the merchant's usual split, then the fee category.
+
 ## Motion and accessibility
 - `Motion.kt` holds the motion tokens: enter 280 ms, counter 650 ms, 40 ms stagger, 0.96 press scale. `bouncyClickable` gives press feedback, `revealOnEnter` fades list items in, and `AnimatedAmountText` counts totals up. All three check the system animator scale and skip the animation when it is 0.
 - Haptics on save, on delete and on keypad presses.

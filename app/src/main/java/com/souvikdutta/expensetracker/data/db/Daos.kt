@@ -128,4 +128,12 @@ interface ExpenseDao {
 
     @Query("SELECT COUNT(*) FROM expenses WHERE deletedAt IS NULL AND needsReview = 1")
     fun observeNeedsReviewCount(): Flow<Int>
+
+    /** How often each category was used on live expenses since [sinceMillis]. Feeds the category suggestions. */
+    @Query(
+        "SELECT l.categoryId AS categoryId, COUNT(*) AS uses, MAX(e.occurredAtUtcMillis) AS lastUsedMillis " +
+            "FROM expense_lines l JOIN expenses e ON e.id = l.expenseId " +
+            "WHERE e.deletedAt IS NULL AND e.occurredAtUtcMillis >= :sinceMillis GROUP BY l.categoryId"
+    )
+    fun observeCategoryUsage(sinceMillis: Long): Flow<List<CategoryUsageRow>>
 }

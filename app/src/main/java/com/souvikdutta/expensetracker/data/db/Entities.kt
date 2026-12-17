@@ -115,6 +115,9 @@ data class TagEntity(
 )
 data class ExpenseTagCrossRef(val expenseId: Long, val tagId: Long)
 
+/** Result row of [ExpenseDao.observeCategoryUsage]. */
+data class CategoryUsageRow(val categoryId: Long, val uses: Int, val lastUsedMillis: Long)
+
 data class ExpenseWithDetails(
     @Embedded val expense: ExpenseEntity,
     @Relation(parentColumn = "id", entityColumn = "expenseId")

@@ -105,6 +105,22 @@ class ExpenseDaoTest {
         assertTrue(db.expenseDao().observeNeedsReview().first().isEmpty())
     }
 
+    @Test fun `category usage counts lines on live expenses since the cut off`() = runTest {
+        suspend fun add(at: Long, vararg cats: Long) = db.expenseDao().insertWithDetails(
+            expense(100L * cats.size, at), cats.map { ExpenseLineEntity(expenseId = 0, categoryId = it, amountPaise = 100) }, emptyList())
+        add(500, groceries)                 // before the cut-off
+        add(1000, groceries, snacks)        // split order counts once per category
+        add(2000, groceries)
+        val deleted = add(3000, snacks)
+        db.expenseDao().softDelete(deleted, at = 4000)
+
+        val usage = db.expenseDao().observeCategoryUsage(sinceMillis = 1000).first().associateBy { it.categoryId }
+        assertEquals(2, usage[groceries]!!.uses)
+        assertEquals(2000, usage[groceries]!!.lastUsedMillis)
+        assertEquals(1, usage[snacks]!!.uses)
+        assertEquals(1000, usage[snacks]!!.lastUsedMillis)
+    }
+
     @Test fun `replace keeps creation time and swaps lines`() = runTest {
         val id = db.expenseDao().insertWithDetails(
             expense(5000, 1000).copy(createdAt = 111),

@@ -2,6 +2,7 @@ package com.souvikdutta.expensetracker.domain.repository
 
 import com.souvikdutta.expensetracker.data.db.CategoryKind
 import com.souvikdutta.expensetracker.data.db.PaymentMethodType
+import com.souvikdutta.expensetracker.domain.category.CategoryUsage
 import com.souvikdutta.expensetracker.domain.model.Category
 import com.souvikdutta.expensetracker.domain.model.CategoryGroup
 import com.souvikdutta.expensetracker.domain.model.Expense
@@ -41,6 +42,8 @@ interface ExpenseRepository {
     suspend fun restore(id: Long)
     suspend fun resolveTagIds(names: List<String>): List<Long>
     fun observeTags(): Flow<List<Tag>>
+    /** Category use counts on live expenses since [since], for suggestions. */
+    fun observeCategoryUsage(since: Instant): Flow<List<CategoryUsage>>
 }
 
 interface MerchantRepository {

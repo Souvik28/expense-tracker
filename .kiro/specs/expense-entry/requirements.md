@@ -69,6 +69,20 @@ Acceptance criteria
 1. The user MAY add tags such as #impulse, #needed and #treat to an expense.
 2. The system SHALL allow filtering the list by tag, category and merchant, and SHALL show one month at a time with controls to move between months. Custom date ranges are covered by the reporting engine.
 
+### 7. Category picker
+**User story:** As a user, I want to pick a category in one tap most of the time, and find any other category without scrolling, so that adding an expense stays fast with about 80 categories.
+
+Acceptance criteria
+1. The add screen SHALL show up to 6 suggested categories as chips, plus a "More" chip that opens the full picker.
+2. Suggestions SHALL be ordered as: the merchant's last category, then the merchant's usual split categories, then the categories used most in the last 90 days (ties broken by most recent use), then default starters (Groceries, Food delivery, Dining out, Snacks and beverages, Fuel, Cab and auto) for a new user. Archived categories SHALL NOT be suggested.
+3. IF the selected category is not among the suggestions THEN the system SHALL show it as the first chip, selected.
+4. The full picker SHALL open with a search field, a Suggested row (the same suggestions as 7.2), and the category groups as a grid of icon tiles that fits on one screen without scrolling on a typical phone.
+5. WHEN the user taps a group tile THEN the system SHALL show only that group's categories, with a way back to the groups.
+6. WHEN the user types in search THEN the system SHALL list matching categories with their group name. Matching SHALL ignore case, match the start of any word in the category or group name, and match common synonyms (for example "petrol" for Fuel, "netflix" for OTT, "maid" for Maid and domestic help, "jio" for Mobile and telephone).
+7. IF search finds nothing THEN the system SHALL say so and offer to clear the search.
+8. Split lines SHALL use the same picker. For a mixed merchant, the suggestions SHALL lead with that merchant's usual split categories.
+9. The selected category SHALL be marked by more than colour (a check mark), and every tile and chip SHALL have an accessible label.
+
 ## Non-functional
 - Works fully offline, on API 24 and above.
 - Add screen opens in under 300 ms on a mid-range device.

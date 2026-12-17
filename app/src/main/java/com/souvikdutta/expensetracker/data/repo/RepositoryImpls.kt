@@ -15,6 +15,7 @@ import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.data.db.TagDao
 import com.souvikdutta.expensetracker.data.db.TagEntity
 import com.souvikdutta.expensetracker.data.db.escapeLike
+import com.souvikdutta.expensetracker.domain.category.CategoryUsage
 import com.souvikdutta.expensetracker.domain.model.Category
 import com.souvikdutta.expensetracker.domain.model.CategoryGroup
 import com.souvikdutta.expensetracker.domain.model.Expense
@@ -96,6 +97,9 @@ class ExpenseRepositoryImpl @Inject constructor(
         }
 
     override fun observeTags(): Flow<List<Tag>> = tags.observeAll().map { l -> l.map { it.toDomain() } }
+
+    override fun observeCategoryUsage(since: Instant): Flow<List<CategoryUsage>> =
+        dao.observeCategoryUsage(since.toEpochMilli()).map { rows -> rows.map { CategoryUsage(it.categoryId, it.uses, it.lastUsedMillis) } }
 }
 
 @Singleton
