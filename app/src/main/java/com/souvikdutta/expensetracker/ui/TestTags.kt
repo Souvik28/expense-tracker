@@ -12,6 +12,7 @@ object TestTags {
     const val MONTH_TOTAL = "month_total"
     const val DELETE_EXPENSE = "delete_expense"
     const val DELETE_CONFIRM = "delete_confirm"
+    const val DELETE_BUTTON = "delete_button"
     const val SAVE_INCOME = "save_income"
     const val ADD_INCOME_FAB = "add_income_fab"
     const val INCOME_TAB = "income_tab"

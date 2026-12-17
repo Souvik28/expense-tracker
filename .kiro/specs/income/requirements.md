@@ -52,6 +52,9 @@ Acceptance criteria
 2. WHEN the user taps Delete THEN the system SHALL ask for confirmation, and on confirm remove the expense and close the screen.
 3. WHEN an expense is deleted THEN the system SHALL keep it recoverable (soft delete) so reports no longer count it.
 4. The user SHALL be able to reach any past month with the month arrows to find an old entry.
+5. WHEN the user presses and holds an expense or income row THEN the system SHALL ask for confirmation and, on confirm, delete it and offer Undo.
+6. The edit screens SHALL show a labelled "Delete this expense" or "Delete this income" button, not only an icon.
+7. The lists SHALL show a short tip that entries can be deleted by swiping left or pressing and holding.
 
 ## Non-functional
 - Same look, motion, haptics and accessibility rules as expense entry.

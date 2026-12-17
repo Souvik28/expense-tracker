@@ -1,5 +1,6 @@
 package com.souvikdutta.expensetracker.ui.income
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,6 +26,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -131,6 +133,13 @@ private fun AddIncomeContent(state: AddIncomeUiState, vm: AddIncomeViewModel, on
                 label = { Text("Note (optional)") },
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (state.isEdit) {
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(TestTags.DELETE_BUTTON),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) { Text("Delete this income", color = MaterialTheme.colorScheme.error) }
+            }
         }
 
         if (!imeVisible) {

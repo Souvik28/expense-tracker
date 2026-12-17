@@ -9,7 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.LocalTextStyle
@@ -54,6 +54,8 @@ fun rememberReduceMotion(): Boolean {
 fun Modifier.bouncyClickable(
     enabled: Boolean = true,
     role: Role? = Role.Button,
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ): Modifier = composed {
     val reduce = rememberReduceMotion()
@@ -66,7 +68,10 @@ fun Modifier.bouncyClickable(
     )
     Modifier
         .graphicsLayer { scaleX = scale; scaleY = scale }
-        .clickable(interactionSource = source, indication = LocalIndication.current, enabled = enabled, role = role, onClick = onClick)
+        .combinedClickable(
+            interactionSource = source, indication = LocalIndication.current, enabled = enabled, role = role,
+            onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick,
+        )
 }
 
 /** Fades and lifts an item in the first time it is composed. The first few items are staggered. */

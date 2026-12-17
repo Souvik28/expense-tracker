@@ -13,6 +13,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import com.souvikdutta.expensetracker.data.db.AppDatabase
 import com.souvikdutta.expensetracker.data.seed.CategorySeeder
 import com.souvikdutta.expensetracker.ui.TestTags
@@ -127,6 +130,47 @@ class AddExpenseFlowTest {
 
         compose.onNodeWithText("Undo").performClick()
         waitForText("₹42.00")
+    }
+
+    @Test fun pressAndHoldAsksThenDeletesTheExpense() {
+        compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
+        tapKeys("57")
+        pickSuggested("Groceries")
+        compose.onNodeWithTag(TestTags.SAVE_BUTTON).performClick()
+        waitForText("₹57.00")
+
+        compose.onAllNodes(hasText("₹57.00"))[1].performTouchInput { longClick() }
+        waitForText("Delete this expense?")
+        compose.onNodeWithTag(TestTags.DELETE_CONFIRM).performClick()
+        waitForText("No expenses yet")
+    }
+
+    @Test fun deleteButtonOnTheEditScreenRemovesTheExpense() {
+        compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
+        tapKeys("63")
+        pickSuggested("Groceries")
+        compose.onNodeWithTag(TestTags.SAVE_BUTTON).performClick()
+        waitForText("₹63.00")
+
+        compose.onAllNodes(hasText("₹63.00"))[1].performClick()
+        waitForTag(TestTags.DELETE_BUTTON)
+        compose.onNodeWithTag(TestTags.DELETE_BUTTON).performScrollTo().performClick()
+        compose.onNodeWithTag(TestTags.DELETE_CONFIRM).performClick()
+        waitForText("No expenses yet")
+    }
+
+    @Test fun incomeCanBeAddedThenDeletedByPressAndHold() {
+        compose.onNodeWithTag(TestTags.INCOME_TAB).performClick()
+        compose.onNodeWithTag(TestTags.ADD_INCOME_FAB).performClick()
+        tapKeys("5000")
+        compose.onNodeWithTag(TestTags.incomeSource("SALARY")).performClick()
+        compose.onNodeWithTag(TestTags.SAVE_INCOME).performClick()
+        waitForText("+₹5,000.00")
+
+        compose.onNodeWithText("+₹5,000.00").performTouchInput { longClick() }
+        waitForText("Delete this income?")
+        compose.onNodeWithTag(TestTags.DELETE_CONFIRM).performClick()
+        waitForText("No income this month")
     }
 
     @Test fun savingWithoutAmountShowsAnError() {

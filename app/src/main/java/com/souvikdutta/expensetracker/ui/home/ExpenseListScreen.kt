@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -118,6 +119,7 @@ fun ExpenseListScreen(
             if (state.reviewCount > 0) item { ReviewBanner(state.reviewCount, onReview) }
             item { FilterRow(state, viewModel) }
             if (!state.loading && state.days.isEmpty()) item { EmptyState(state.filters.isActive) }
+            if (state.days.isNotEmpty()) item { DeleteTip() }
             state.days.forEach { day ->
                 item(key = "h-${day.date}") { DayHeader(day) }
                 itemsIndexed(day.expenses, key = { _, e -> e.id }) { index, e ->
@@ -242,12 +244,26 @@ private fun DayHeader(day: DayGroup) {
 
 @Composable
 private fun SwipeRow(modifier: Modifier, expense: Expense, names: Map<Long, String>, onClick: () -> Unit, onDelete: () -> Unit) {
-    SwipeToDelete(modifier, onDelete) { ExpenseRow(expense, names, onClick) }
+    SwipeToDelete(modifier, "expense", onDelete) { askDelete -> ExpenseRow(expense, names, onClick, askDelete) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SwipeToDelete(modifier: Modifier, onDelete: () -> Unit, content: @Composable () -> Unit) {
+internal fun SwipeToDelete(modifier: Modifier, what: String, onDelete: () -> Unit, content: @Composable (askDelete: () -> Unit) -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text("Delete this $what?") },
+            text = { Text("You can undo this for a few seconds after deleting.") },
+            confirmButton = {
+                TextButton(onClick = { confirm = false; onDelete() }, modifier = Modifier.testTag(TestTags.DELETE_CONFIRM)) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Keep") } },
+        )
+    }
     val dismiss = rememberSwipeToDismissBoxState(confirmValueChange = {
         if (it == SwipeToDismissBoxValue.EndToStart) { onDelete(); true } else false
     })
@@ -261,11 +277,11 @@ internal fun SwipeToDelete(modifier: Modifier, onDelete: () -> Unit, content: @C
                 Text("Delete", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
             }
         },
-    ) { content() }
+    ) { content { confirm = true } }
 }
 
 @Composable
-private fun ExpenseRow(expense: Expense, names: Map<Long, String>, onClick: () -> Unit) {
+private fun ExpenseRow(expense: Expense, names: Map<Long, String>, onClick: () -> Unit, onLongPress: () -> Unit) {
     val title = expense.merchant?.name ?: expense.lines.firstOrNull()?.let { names[it.categoryId] } ?: "Expense"
     val subtitle = buildString {
         append(expense.occurredAt.formatTime(expense.zoneId))
@@ -273,7 +289,7 @@ private fun ExpenseRow(expense: Expense, names: Map<Long, String>, onClick: () -
         else expense.lines.firstOrNull()?.let { names[it.categoryId] }?.let { if (expense.merchant != null) append("  ·  $it") }
         expense.paymentMethod?.let { append("  ·  ${it.name}") }
     }
-    AppCard(modifier = Modifier.fillMaxWidth().bouncyClickable(onClick = onClick)) {
+    AppCard(modifier = Modifier.fillMaxWidth().bouncyClickable(onLongClickLabel = "Delete", onLongClick = onLongPress, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -284,6 +300,16 @@ private fun ExpenseRow(expense: Expense, names: Map<Long, String>, onClick: () -
             Text(expense.total.format(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         }
     }
+}
+
+/** Tells the user how to remove a wrong entry. */
+@Composable
+internal fun DeleteTip() {
+    Text(
+        "Entered something by mistake? Swipe it left or press and hold to delete.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

@@ -74,6 +74,7 @@ internal fun LazyListScope.incomeItems(
     if (!state.loading && state.incomeDays.isEmpty()) {
         item { IncomeEmptyState() }
     }
+    if (state.incomeDays.isNotEmpty()) item { DeleteTip() }
     state.incomeDays.forEach { day ->
         item(key = "ih-${day.date}") {
             Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -84,19 +85,20 @@ internal fun LazyListScope.incomeItems(
         itemsIndexed(day.incomes, key = { _, i -> "i-${i.id}" }) { index, income ->
             SwipeToDelete(
                 modifier = Modifier.animateItem().revealOnEnter(index),
+                what = "income",
                 onDelete = { onDelete(income) },
-            ) { IncomeRow(income, onClick = { onEdit(income.id) }) }
+            ) { askDelete -> IncomeRow(income, onClick = { onEdit(income.id) }, onLongPress = askDelete) }
         }
     }
 }
 
 @Composable
-private fun IncomeRow(income: Income, onClick: () -> Unit) {
+private fun IncomeRow(income: Income, onClick: () -> Unit, onLongPress: () -> Unit) {
     val subtitle = buildString {
         append(income.occurredAt.formatTime(income.zoneId))
         if (income.note.isNotBlank()) append("  ·  ${income.note}")
     }
-    AppCard(modifier = Modifier.fillMaxWidth().bouncyClickable(onClick = onClick)) {
+    AppCard(modifier = Modifier.fillMaxWidth().bouncyClickable(onLongClickLabel = "Delete", onLongClick = onLongPress, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(income.source.label(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)

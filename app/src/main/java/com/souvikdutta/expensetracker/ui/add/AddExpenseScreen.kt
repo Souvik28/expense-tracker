@@ -1,6 +1,7 @@
 package com.souvikdutta.expensetracker.ui.add
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -183,6 +184,13 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
                 modifier = Modifier.fillMaxWidth(),
             )
             TagEditor(state, vm)
+            if (state.isEdit) {
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(TestTags.DELETE_BUTTON),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) { Text("Delete this expense", color = MaterialTheme.colorScheme.error) }
+            }
         }
 
         if (!imeVisible) {
