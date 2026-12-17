@@ -7,6 +7,19 @@
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+# Android Studio state that differs per machine (selected device, JDK, Gradle sync). Code style and vcs.xml stay shared.
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
+/.idea/misc.xml
+/.idea/compiler.xml
+/.idea/gradle.xml
+/.idea/AndroidProjectSystem.xml
+/.idea/runConfigurations.xml
+/.idea/other.xml
+/.idea/studiobot.xml
+/.idea/markdown.xml
+/.idea/kotlinc.xml
+/.idea/appInsightsSettings.xml
 .DS_Store
 /build
 /captures

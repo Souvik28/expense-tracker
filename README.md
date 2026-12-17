@@ -11,14 +11,17 @@ A personal expense tracker for Android, built for Indian users (INR). All data s
 - "Apply usual split" reuses a mixed merchant's last split. Unsplit orders from mixed merchants go to a Needs review list.
 - Invoice import: share or paste a Blinkit invoice link, share or pick a PDF (for example from Swiggy Instamart), or save PDFs into a folder such as Download/Invoices. The app reads the invoice on the phone, puts each item in a category, adds fees on their own line, and shows it for review before saving. Corrections are remembered for next time, the same invoice is never imported twice, and folder files are deleted after saving.
 - Tags such as #impulse, #needed and #treat.
-- Month-by-month list grouped by day, with filters by category, merchant and tag. Swipe to delete, with Undo.
+- Month-by-month list grouped by day, with filters by category, merchant and tag.
+- Delete a wrong entry by swiping it left, pressing and holding it, or with the Delete button on its edit screen. Undo is offered after deleting from the list.
+- Income: salary, freelance, interest, rent received, refunds and gifts, on their own tab. The month card shows spent, income and what is left.
+- Month dashboard: a donut chart by group or category, needs versus wants, spending by day, top categories and merchants, and the change from last month.
 - Manage categories (groups, Need, Want or Savings, archive) and merchants (mixed flag, rename).
 - Dark and light themes, haptics, press and list animations that respect the system "remove animations" setting, and TalkBack support.
 
 ## Planned
 - EMI plans across cards and lenders, with reminders (spec ready in `.kiro/specs/emi/`)
-- Budgets and reports for 1 month, 3 months, 6 months, calendar year and Indian financial year
-- Income, SIP and mutual fund tracking as savings
+- Budgets and reports for 3 months, 6 months, calendar year and Indian financial year
+- SIP and mutual fund holdings, and recurring entries
 - Rule-based budgeting suggestions
 - Export to CSV or XLSX (opens in Google Sheets) and sharing through WhatsApp or any app
 - App lock, encrypted backup and a home-screen widget
@@ -39,6 +42,8 @@ Requirements: Android Studio with its bundled JDK, and Android SDK 37.
 On Windows, use `gradlew.bat`. Keep the emulator screen unlocked while UI tests run.
 
 ## Project layout
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the layers, data model, main flows and rules.
+
 - `domain/`: money, split logic, models, use cases. Plain Kotlin.
 - `data/`: Room database, repositories, default categories.
 - `ui/`: Compose screens, theme and shared components.
