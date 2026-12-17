@@ -66,10 +66,15 @@ data class AppColors(
     val positive: Color,
     val caution: Color,
     val negative: Color,
-)
+    /** Slice colours for charts, in order. Use [sliceColor] to pick one by index. */
+    val chart: List<Color>,
+    val chartOthers: Color,
+) {
+    fun sliceColor(index: Int): Color = chart[index % chart.size]
+}
 
-private val DarkAppColors = AppColors(Positive, Caution, Negative)
-private val LightAppColors = AppColors(PositiveLight, CautionLight, NegativeLight)
+private val DarkAppColors = AppColors(Positive, Caution, Negative, ChartDark, ChartOthersDark)
+private val LightAppColors = AppColors(PositiveLight, CautionLight, NegativeLight, ChartLight, ChartOthersLight)
 
 val LocalAppColors = staticCompositionLocalOf { DarkAppColors }
 

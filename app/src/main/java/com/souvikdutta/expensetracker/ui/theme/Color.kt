@@ -28,6 +28,13 @@ val TextMuted = Color(0xFF9A9AA8)
 val TextHighLight = Color(0xFF14141A)
 val TextMutedLight = Color(0xFF5E5E6B)
 
+// Chart palette. Each colour keeps at least 3:1 contrast against the card surface of its theme.
+// Order matters: the donut uses them in sequence, and slices are also labelled in a legend.
+val ChartDark = listOf(Gold, Color(0xFFA78BFA), Color(0xFF4FD1C5), Color(0xFFFF8A80), Color(0xFF60A5FA), Color(0xFFF472B6))
+val ChartLight = listOf(GoldDeep, Color(0xFF6D4AD8), Color(0xFF0F766E), Color(0xFFC2410C), Color(0xFF1D4ED8), Color(0xFFBE185D))
+val ChartOthersDark = Color(0xFF8A8A99)
+val ChartOthersLight = Color(0xFF6B6B78)
+
 // Semantic
 val Positive = Color(0xFF4CD08A)
 val PositiveLight = Color(0xFF16794A)
