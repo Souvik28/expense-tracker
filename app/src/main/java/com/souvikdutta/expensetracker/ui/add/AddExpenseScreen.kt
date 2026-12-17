@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -44,7 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -53,7 +56,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.souvikdutta.expensetracker.domain.money.AmountInput
 import com.souvikdutta.expensetracker.domain.money.Money
+import com.souvikdutta.expensetracker.ui.TestTags
 import com.souvikdutta.expensetracker.ui.components.AppCard
+import com.souvikdutta.expensetracker.ui.components.bouncyClickable
 import com.souvikdutta.expensetracker.ui.components.CategoryPickerSheet
 import com.souvikdutta.expensetracker.ui.components.DatePickerDialogFor
 import com.souvikdutta.expensetracker.ui.components.Keypad
@@ -89,6 +94,7 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
     var showTime by remember { mutableStateOf(false) }
     val names = remember(state.groups) { state.groups.flatMap { it.categories }.associate { it.id to it.name } }
     val imeVisible = WindowInsets.isImeVisible
+    val haptics = LocalHapticFeedback.current
 
     Column(modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
         Row(
@@ -142,7 +148,12 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
                 )
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                // The whole row is one switch for TalkBack, and the label is part of the touch target.
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(TestTags.SPLIT_SWITCH)
+                    .toggleable(value = state.splitEnabled, role = Role.Switch, onValueChange = vm::onSplitToggle),
+            ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Split this order", style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -151,7 +162,7 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Switch(checked = state.splitEnabled, onCheckedChange = vm::onSplitToggle)
+                Switch(checked = state.splitEnabled, onCheckedChange = null)
             }
 
             if (state.splitEnabled) SplitEditor(state, vm, names, onPickCategory = { picker = Picker.ForLine(it) })
@@ -168,8 +179,8 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
         if (!imeVisible) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Button(
-                    onClick = { vm.onSave() },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); vm.onSave() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(TestTags.SAVE_BUTTON),
                 ) { Text(if (state.isEdit) "Save changes" else "Save", style = MaterialTheme.typography.titleMedium) }
                 Keypad(onKey = vm::onKey)
             }
@@ -202,7 +213,7 @@ private fun AmountHero(state: AddExpenseUiState, onClick: () -> Unit) {
     val active = state.target == KeypadTarget.Total
     val description = "Amount paid, ${AmountInput.display(state.amountText)}"
     AppCard(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).semantics { contentDescription = description },
+        modifier = Modifier.fillMaxWidth().bouncyClickable(onClick = onClick).semantics { contentDescription = description },
     ) {
         Text(
             if (state.splitEnabled) "Total paid" else "Amount",
@@ -237,7 +248,7 @@ private fun CategoryButton(label: String, isError: Boolean, onClick: () -> Unit)
     val color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(TestTags.CATEGORY_BUTTON),
         border = BorderStroke(1.dp, if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
     ) { Text(label, color = color, modifier = Modifier.weight(1f)) }
 }
@@ -257,7 +268,7 @@ private fun SplitEditor(
         state.lines.forEach { line ->
             val active = state.target == KeypadTarget.Line(line.key)
             AppCard(
-                modifier = Modifier.fillMaxWidth().clickable { vm.onSelectLine(line.key) },
+                modifier = Modifier.fillMaxWidth().bouncyClickable { vm.onSelectLine(line.key) },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -271,7 +282,7 @@ private fun SplitEditor(
                 val amountShown = (if (line.isDiscount) "-" else "") + AmountInput.display(line.amountText)
                 Text(amountShown, style = MaterialTheme.typography.headlineMedium, color = if (line.isDiscount) AppTheme.colors.positive else MaterialTheme.colorScheme.onSurface)
                 val missingCategory = state.showErrors && line.categoryId == null
-                TextButton(onClick = { onPickCategory(line.key) }) {
+                TextButton(onClick = { onPickCategory(line.key) }, modifier = Modifier.testTag(TestTags.LINE_CATEGORY)) {
                     Text(
                         line.categoryId?.let { names[it] } ?: "Choose category",
                         color = if (missingCategory) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -283,7 +294,7 @@ private fun SplitEditor(
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            AssistChip(onClick = { vm.onAddLine() }, label = { Text("Add item") })
+            AssistChip(onClick = { vm.onAddLine() }, label = { Text("Add item") }, modifier = Modifier.testTag(TestTags.ADD_LINE))
             AssistChip(onClick = { vm.onAddLine(isFee = true) }, label = { Text("Add fee") })
             AssistChip(onClick = { vm.onAddLine(isDiscount = true) }, label = { Text("Add discount") })
         }

@@ -1,6 +1,5 @@
 package com.souvikdutta.expensetracker.ui.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -43,12 +42,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.souvikdutta.expensetracker.domain.model.Expense
 import com.souvikdutta.expensetracker.domain.money.Money
+import com.souvikdutta.expensetracker.ui.TestTags
+import com.souvikdutta.expensetracker.ui.components.AnimatedAmountText
 import com.souvikdutta.expensetracker.ui.components.AppCard
+import com.souvikdutta.expensetracker.ui.components.bouncyClickable
+import com.souvikdutta.expensetracker.ui.components.revealOnEnter
 import com.souvikdutta.expensetracker.ui.components.formatLong
 import com.souvikdutta.expensetracker.ui.components.formatTime
 import kotlinx.coroutines.launch
@@ -66,13 +75,14 @@ fun ExpenseListScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
 
     Scaffold(
         modifier = Modifier.systemBarsPadding(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Add expense") })
+            ExtendedFloatingActionButton(onClick = onAdd, modifier = Modifier.testTag(TestTags.ADD_EXPENSE_FAB), icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Add expense") })
         },
     ) { padding ->
         LazyColumn(
@@ -86,12 +96,14 @@ fun ExpenseListScreen(
             if (!state.loading && state.days.isEmpty()) item { EmptyState(state.filters.isActive) }
             state.days.forEach { day ->
                 item(key = "h-${day.date}") { DayHeader(day) }
-                items(day.expenses, key = { it.id }) { e ->
+                itemsIndexed(day.expenses, key = { _, e -> e.id }) { index, e ->
                     SwipeRow(
+                        modifier = Modifier.animateItem().revealOnEnter(index),
                         expense = e,
                         names = state.categoryNames,
                         onClick = { onEdit(e.id) },
                         onDelete = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             viewModel.delete(e.id)
                             scope.launch {
                                 snackbar.currentSnackbarData?.dismiss()
@@ -125,14 +137,14 @@ private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(state.monthTotal.format(), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface)
+            AnimatedAmountText(state.monthTotal, modifier = Modifier.testTag(TestTags.MONTH_TOTAL), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
 
 @Composable
 private fun ReviewBanner(count: Int, onClick: () -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    AppCard(modifier = Modifier.fillMaxWidth().bouncyClickable(onClick = onClick)) {
         Text(
             if (count == 1) "1 order needs review" else "$count orders need review",
             style = MaterialTheme.typography.titleMedium,
@@ -189,11 +201,13 @@ private fun DayHeader(day: DayGroup) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeRow(expense: Expense, names: Map<Long, String>, onClick: () -> Unit, onDelete: () -> Unit) {
+private fun SwipeRow(modifier: Modifier, expense: Expense, names: Map<Long, String>, onClick: () -> Unit, onDelete: () -> Unit) {
     val dismiss = rememberSwipeToDismissBoxState(confirmValueChange = {
         if (it == SwipeToDismissBoxValue.EndToStart) { onDelete(); true } else false
     })
     SwipeToDismissBox(
+        // Swiping is not available to TalkBack users, so deleting is also offered as an accessibility action.
+        modifier = modifier.semantics { customActions = listOf(CustomAccessibilityAction("Delete") { onDelete(); true }) },
         state = dismiss,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
@@ -213,7 +227,7 @@ private fun ExpenseRow(expense: Expense, names: Map<Long, String>, onClick: () -
         else expense.lines.firstOrNull()?.let { names[it.categoryId] }?.let { if (expense.merchant != null) append("  ·  $it") }
         expense.paymentMethod?.let { append("  ·  ${it.name}") }
     }
-    AppCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    AppCard(modifier = Modifier.fillMaxWidth().bouncyClickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
