@@ -55,9 +55,10 @@ Acceptance criteria
 ### 6. Review before saving
 Acceptance criteria
 1. Before saving, the system SHALL show the merchant, date, total, and each line with its name, amount and category.
-2. The user SHALL be able to change a line's category with the category picker, change the date, and remove a line (its amount moves to the remaining amount, which must be zero to save).
-3. Saving SHALL create one expense with one line per item and fee, using item names as line labels.
-4. The system SHALL refuse to import the same invoice twice (same merchant and invoice number, or the same file contents), and SHALL say when it was imported before.
+2. The user SHALL be able to change a line's category with the category picker, change the date, and remove a line. Removing a line SHALL lower the total by its amount, for an item that was returned or not paid for.
+3. IF the lines and the total differ by more than ₹1 THEN the system SHALL show the difference and offer to add it as an "Unmatched amount" line marked "Check category". Saving SHALL be blocked until the difference is zero.
+4. Saving SHALL create one expense with one line per item and fee, using item names as line labels.
+5. The system SHALL refuse to import the same invoice twice (same merchant and invoice number, or the same file contents), and SHALL say when it was imported before.
 
 ## Non-functional
 - Works on API 24 and above. All reading is on the device.

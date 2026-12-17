@@ -34,6 +34,30 @@ data class ImportDraft(
 
     /** Positive when lines are short of the total, negative when they exceed it. Must be zero to save. */
     val remaining: Money get() = total - linesSum
+
+    val canSave: Boolean get() = remaining.isZero && total.isPositive && lines.isNotEmpty() && lines.none { it.amount.isZero }
+
+    /** Requirement 6.2: pick another category. The choice is learned on save. */
+    fun withCategory(index: Int, categoryId: Long): ImportDraft =
+        copy(lines = lines.mapIndexed { i, l -> if (i == index) l.copy(categoryId = categoryId, needsCheck = false) else l })
+
+    /** Requirement 6.2: drop a line, for example a returned item. The total goes down by its amount. */
+    fun withoutLine(index: Int): ImportDraft {
+        val line = lines.getOrNull(index) ?: return this
+        return copy(lines = lines.filterIndexed { i, _ -> i != index }, total = total - line.amount)
+    }
+
+    /** Requirement 6.3: put the unexplained difference on its own line so the draft balances. */
+    fun withUnmatchedLine(categoryId: Long): ImportDraft {
+        if (remaining.isZero) return this
+        return copy(lines = lines + ImportLine(UNMATCHED_LABEL, remaining, categoryId, needsCheck = true))
+    }
+
+    fun withDate(at: Instant): ImportDraft = copy(occurredAt = at)
+
+    companion object {
+        const val UNMATCHED_LABEL = "Unmatched amount"
+    }
 }
 
 object BuildImportDraft {

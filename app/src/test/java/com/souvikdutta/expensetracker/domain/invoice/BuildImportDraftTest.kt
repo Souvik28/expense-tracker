@@ -103,6 +103,34 @@ class BuildImportDraftTest {
         assertEquals(now, build(invoice(sampleItems, date = null)).occurredAt)
     }
 
+    @Test fun `review edits keep the draft consistent`() {
+        val d = build(invoice(sampleItems, listOf(InvoiceFee("Handling Fee", Money(1197))), Money(106597)))
+        assertTrue(d.canSave)
+
+        val recat = d.withCategory(0, ids.getValue("Gifts"))
+        assertEquals(ids["Gifts"], recat.lines[0].categoryId)
+        assertTrue(recat.lines[0].changedByUser)
+        assertTrue(recat.canSave)
+
+        val removed = d.withoutLine(1) // the urli bowl was returned
+        assertEquals(Money(106597 - 99900), removed.total)
+        assertTrue(removed.remaining.isZero)
+        assertEquals(2, removed.lines.size)
+        assertEquals(d, d.withoutLine(99))
+    }
+
+    @Test fun `an unmatched difference can be added as its own line`() {
+        val d = build(invoice(listOf(InvoiceItem("Sugar", Money.rupees(40))), stated = Money.rupees(50)))
+        assertTrue(!d.canSave)
+        val fixed = d.withUnmatchedLine(groceries)
+        assertTrue(fixed.canSave)
+        val line = fixed.lines.last()
+        assertEquals(ImportDraft.UNMATCHED_LABEL, line.label)
+        assertEquals(Money.rupees(10), line.amount)
+        assertTrue(line.needsCheck)
+        assertEquals(fixed, fixed.withUnmatchedLine(groceries))
+    }
+
     @Test fun `invoice without a number has no duplicate key`() {
         assertNull(build(invoice(sampleItems, number = null)).invoiceKey)
     }

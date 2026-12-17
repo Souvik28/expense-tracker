@@ -29,7 +29,7 @@ Auto-migration 1 to 2 adds two tables. The migration is tested with `MigrationTe
 ## Platform
 - `data/invoice/PdfTextExtractor`: PdfBox-Android `PDFTextStripper` with `sortByPosition = true`. `PDFBoxResourceLoader.init` runs once in `ExpenseTrackerApp`. Encrypted or broken PDFs return an error result.
 - `data/invoice/InvoiceDownloader`: `HttpsURLConnection`, `instanceFollowRedirects = false`, `useCaches = false`, connect and read timeouts 15 s, reads at most 5 MB, checks the `%PDF` header. Host allowlist in `InvoiceSources.allowedHosts`. Runs on `Dispatchers.IO`.
-- `data/invoice/InvoiceFolder`: Storage Access Framework. `ACTION_OPEN_DOCUMENT_TREE` from the screen, `takePersistableUriPermission` (read and write), tree URI kept in DataStore. `scan()` lists `application/pdf` documents. `delete(uri)` uses `DocumentsContract.deleteDocument`, which the tree grant allows without a further prompt.
+- `data/invoice/InvoiceFolder`: Storage Access Framework. `ACTION_OPEN_DOCUMENT_TREE` from the screen, `takePersistableUriPermission` (read and write), tree URI kept in DataStore. `scan()` lists `application/pdf` documents. Imported files are deleted after saving, so every PDF still in the folder counts as waiting; one that was imported before is caught by the duplicate check and offered for deletion. `delete(uri)` uses `DocumentsContract.deleteDocument`, which the tree grant allows without a further prompt.
 - `AndroidManifest`: `INTERNET` permission. `MainActivity` gets `ACTION_SEND` filters for `text/plain` and `application/pdf`, and opens the import screen with the shared content.
 
 ## UI

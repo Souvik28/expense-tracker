@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,12 +71,14 @@ fun ExpenseListScreen(
     onEdit: (Long) -> Unit,
     onReview: () -> Unit,
     onManage: () -> Unit,
+    onImport: () -> Unit,
     viewModel: ExpenseListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    LaunchedEffect(Unit) { viewModel.refreshWaitingInvoices() }
 
     Scaffold(
         modifier = Modifier.systemBarsPadding(),
@@ -90,7 +93,8 @@ fun ExpenseListScreen(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { Header(state, viewModel, onManage) }
+            item { Header(state, viewModel, onManage, onImport) }
+            if (state.waitingInvoices > 0) item { InvoicesWaitingBanner(state.waitingInvoices, onImport) }
             if (state.reviewCount > 0) item { ReviewBanner(state.reviewCount, onReview) }
             item { FilterRow(state, viewModel) }
             if (!state.loading && state.days.isEmpty()) item { EmptyState(state.filters.isActive) }
@@ -119,7 +123,7 @@ fun ExpenseListScreen(
 }
 
 @Composable
-private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage: () -> Unit) {
+private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage: () -> Unit, onImport: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = vm::previousMonth) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month") }
@@ -129,6 +133,7 @@ private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = vm::nextMonth, enabled = !state.isCurrentMonth) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month") }
+            TextButton(onClick = onImport, modifier = Modifier.testTag(TestTags.IMPORT_BUTTON)) { Text("Import") }
             TextButton(onClick = onManage) { Text("Manage") }
         }
         AppCard(modifier = Modifier.fillMaxWidth()) {
@@ -139,6 +144,18 @@ private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage
             )
             AnimatedAmountText(state.monthTotal, modifier = Modifier.testTag(TestTags.MONTH_TOTAL), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface)
         }
+    }
+}
+
+@Composable
+private fun InvoicesWaitingBanner(count: Int, onClick: () -> Unit) {
+    AppCard(modifier = Modifier.fillMaxWidth().bouncyClickable(onClick = onClick)) {
+        Text(
+            if (count == 1) "1 invoice ready to import" else "$count invoices ready to import",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text("From your invoices folder. Tap to review and save.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

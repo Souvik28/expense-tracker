@@ -10,6 +10,9 @@ object TestTags {
     const val ADD_LINE = "add_line"
     const val LINE_CATEGORY = "line_category"
     const val MONTH_TOTAL = "month_total"
+    const val IMPORT_BUTTON = "import_button"
+    const val IMPORT_LINK = "import_link"
+    const val IMPORT_SAVE = "import_save"
 
     /** A suggested category chip, on the add screen or in the picker. */
     fun categoryChip(name: String) = "category_chip:$name"

@@ -20,6 +20,7 @@ object Routes {
     const val ADD_PATTERN = "add?$EXPENSE_ID={$EXPENSE_ID}"
     const val REVIEW = "review"
     const val MANAGE = "manage"
+    const val IMPORT = "import"
 
     fun add(expenseId: Long? = null) = if (expenseId == null) ADD else "add?$EXPENSE_ID=$expenseId"
 }
@@ -34,6 +35,7 @@ fun AppNavHost(
     add: @Composable (NavHostController, Long?) -> Unit,
     review: @Composable (NavHostController) -> Unit,
     manage: @Composable (NavHostController) -> Unit,
+    import: @Composable (NavHostController) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -54,6 +56,7 @@ fun AppNavHost(
         }
         composable(Routes.REVIEW) { review(navController) }
         composable(Routes.MANAGE) { manage(navController) }
+        composable(Routes.IMPORT) { import(navController) }
     }
 }
 

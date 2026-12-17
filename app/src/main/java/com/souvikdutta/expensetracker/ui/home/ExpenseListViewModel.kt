@@ -16,6 +16,7 @@ import com.souvikdutta.expensetracker.domain.usecase.DeleteExpense
 import com.souvikdutta.expensetracker.domain.usecase.UndoDeleteExpense
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +48,7 @@ data class ExpenseListUiState(
     val merchants: List<Merchant> = emptyList(),
     val tags: List<Tag> = emptyList(),
     val loading: Boolean = true,
+    val waitingInvoices: Int = 0,
 ) {
     val categoryNames: Map<Long, String> get() = categories.associate { it.id to it.name }
 }
@@ -69,10 +71,11 @@ internal fun groupByDay(expenses: List<Expense>, kinds: Map<Long, CategoryKind>,
 @HiltViewModel
 class ExpenseListViewModel @Inject constructor(
     private val expenses: ExpenseRepository,
-    categories: CategoryRepository,
-    merchants: MerchantRepository,
+    private val categories: CategoryRepository,
+    private val merchants: MerchantRepository,
     private val deleteExpense: DeleteExpense,
     private val undoDelete: UndoDeleteExpense,
+    private val invoiceFolder: com.souvikdutta.expensetracker.data.invoice.InvoiceFolder,
     clock: Clock,
 ) : ViewModel() {
 
@@ -80,15 +83,21 @@ class ExpenseListViewModel @Inject constructor(
     private val currentMonth = YearMonth.from(clock.instant().atZone(zone))
     private val month = MutableStateFlow(currentMonth)
     private val filters = MutableStateFlow(ListFilters())
+    private val waiting = MutableStateFlow(0)
 
-    val state: StateFlow<ExpenseListUiState> = combine(month, filters) { m, f -> m to f }
-        .flatMapLatest { (m, f) ->
+    val state: StateFlow<ExpenseListUiState> = combine(combine(month, filters) { m, f -> m to f }.flatMapLatest { (m, f) -> monthState(m, f) }, waiting) { s, w -> s.copy(waitingInvoices = w) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExpenseListUiState(month = currentMonth))
+
+    /** Smart-split requirement 5.2: count PDFs waiting in the invoices folder. Called when the screen opens. */
+    fun refreshWaitingInvoices() = viewModelScope.launch { waiting.value = invoiceFolder.scan().size }
+
+    private fun monthState(m: YearMonth, f: ListFilters): Flow<ExpenseListUiState> {
             val range = ExpenseFilter(
                 from = m.atDay(1).atStartOfDay(zone).toInstant(),
                 to = m.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant(),
                 merchantId = f.merchantId, categoryId = f.categoryId, tagId = f.tagId,
             )
-            combine(
+            return combine(
                 expenses.observe(range), categories.observeAllCategories(), merchants.observeAll(),
                 expenses.observeTags(), expenses.observeNeedsReviewCount(),
             ) { list, cats, ms, tags, review ->
@@ -100,8 +109,7 @@ class ExpenseListViewModel @Inject constructor(
                     reviewCount = review, categories = cats.filterNot { it.archived }, merchants = ms, tags = tags, loading = false,
                 )
             }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExpenseListUiState(month = currentMonth))
+    }
 
     fun previousMonth() = month.update { it.minusMonths(1) }
     fun nextMonth() = month.update { if (it < currentMonth) it.plusMonths(1) else it }
