@@ -1,58 +1,97 @@
 package com.souvikdutta.expensetracker.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+private val DarkColors = darkColorScheme(
+    primary = Gold,
+    onPrimary = OnGold,
+    primaryContainer = GoldDeep,
+    onPrimaryContainer = Color(0xFFFFF1D0),
+    secondary = TextMuted,
+    onSecondary = Ink,
+    background = Ink,
+    onBackground = TextHigh,
+    surface = Charcoal,
+    onSurface = TextHigh,
+    surfaceVariant = CharcoalHigh,
+    onSurfaceVariant = TextMuted,
+    surfaceContainerLowest = Ink,
+    surfaceContainerLow = Charcoal,
+    surfaceContainer = Charcoal,
+    surfaceContainerHigh = CharcoalHigh,
+    surfaceContainerHighest = CharcoalHighest,
+    outline = OutlineDark,
+    outlineVariant = OutlineDark,
+    error = Negative,
+    onError = Ink,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+private val LightColors = lightColorScheme(
+    primary = GoldDeep,
     onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFE9B8),
+    onPrimaryContainer = OnGold,
+    secondary = TextMutedLight,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = Paper,
+    onBackground = TextHighLight,
+    surface = PaperRaised,
+    onSurface = TextHighLight,
+    surfaceVariant = PaperHigh,
+    onSurfaceVariant = TextMutedLight,
+    surfaceContainerLowest = Paper,
+    surfaceContainerLow = PaperRaised,
+    surfaceContainer = PaperRaised,
+    surfaceContainerHigh = PaperHigh,
+    surfaceContainerHighest = PaperHigh,
+    outline = OutlineLight,
+    outlineVariant = OutlineLight,
+    error = NegativeLight,
+    onError = Color.White,
 )
+
+/** Semantic colours that Material 3 has no slot for. */
+@Immutable
+data class AppColors(
+    val positive: Color,
+    val caution: Color,
+    val negative: Color,
+)
+
+private val DarkAppColors = AppColors(Positive, Caution, Negative)
+private val LightAppColors = AppColors(PositiveLight, CautionLight, NegativeLight)
+
+val LocalAppColors = staticCompositionLocalOf { DarkAppColors }
+
+object AppTheme {
+    val colors: AppColors
+        @Composable @ReadOnlyComposable get() = LocalAppColors.current
+}
 
 @Composable
-fun Expense_TrackerTheme(
+fun ExpenseTrackerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    // Dynamic colour is off on purpose so the brand look stays consistent.
+    val scheme: ColorScheme = if (darkTheme) DarkColors else LightColors
+    val appColors = if (darkTheme) DarkAppColors else LightAppColors
+    CompositionLocalProvider(LocalAppColors provides appColors) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = Typography,
+            shapes = AppShapes,
+            content = content,
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }
