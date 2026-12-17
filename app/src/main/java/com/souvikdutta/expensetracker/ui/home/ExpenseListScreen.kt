@@ -71,6 +71,7 @@ fun ExpenseListScreen(
     onEdit: (Long) -> Unit,
     onAddIncome: () -> Unit,
     onEditIncome: (Long) -> Unit,
+    onDashboard: (java.time.YearMonth) -> Unit,
     onReview: () -> Unit,
     onManage: () -> Unit,
     onImport: () -> Unit,
@@ -99,7 +100,7 @@ fun ExpenseListScreen(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { Header(state, viewModel, onManage, onImport) }
+            item { Header(state, viewModel, onManage, onImport, onDashboard) }
             item { TabSwitch(state.tab, viewModel::setTab) }
             if (state.tab == HomeTab.INCOME) {
                 incomeItems(state, onEditIncome, onDelete = { i ->
@@ -142,7 +143,7 @@ fun ExpenseListScreen(
 }
 
 @Composable
-private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage: () -> Unit, onImport: () -> Unit) {
+private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage: () -> Unit, onImport: () -> Unit, onDashboard: (java.time.YearMonth) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = vm::previousMonth) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month") }
@@ -163,6 +164,7 @@ private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage
             )
             AnimatedAmountText(state.monthTotal, modifier = Modifier.testTag(TestTags.MONTH_TOTAL), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface)
             if (state.showIncomeSummary) IncomeSummary(state)
+            TextButton(onClick = { onDashboard(state.month) }, modifier = Modifier.testTag(TestTags.DASHBOARD_BUTTON)) { Text("Dashboard") }
         }
     }
 }

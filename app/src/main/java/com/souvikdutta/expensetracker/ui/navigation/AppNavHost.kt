@@ -21,11 +21,16 @@ object Routes {
     const val REVIEW = "review"
     const val MANAGE = "manage"
     const val IMPORT = "import"
+    const val DASHBOARD = "dashboard"
+    const val MONTH = "month"
+    const val DASHBOARD_PATTERN = "dashboard?$MONTH={$MONTH}"
     const val INCOME = "income"
     const val INCOME_ID = "incomeId"
     const val INCOME_PATTERN = "income?$INCOME_ID={$INCOME_ID}"
 
     fun add(expenseId: Long? = null) = if (expenseId == null) ADD else "add?$EXPENSE_ID=$expenseId"
+    /** The month is written as yyyy-MM, for example 2026-05. */
+    fun dashboard(month: java.time.YearMonth) = "dashboard?$MONTH=$month"
     fun income(incomeId: Long? = null) = if (incomeId == null) INCOME else "income?$INCOME_ID=$incomeId"
 }
 
@@ -41,6 +46,7 @@ fun AppNavHost(
     manage: @Composable (NavHostController) -> Unit,
     import: @Composable (NavHostController) -> Unit,
     income: @Composable (NavHostController, Long?) -> Unit,
+    dashboard: @Composable (NavHostController) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -62,6 +68,10 @@ fun AppNavHost(
         composable(Routes.REVIEW) { review(navController) }
         composable(Routes.MANAGE) { manage(navController) }
         composable(Routes.IMPORT) { import(navController) }
+        composable(
+            route = Routes.DASHBOARD_PATTERN,
+            arguments = listOf(navArgument(Routes.MONTH) { type = NavType.StringType; nullable = true; defaultValue = null }),
+        ) { dashboard(navController) }
         composable(
             route = Routes.INCOME_PATTERN,
             arguments = listOf(navArgument(Routes.INCOME_ID) { type = NavType.LongType; defaultValue = -1L }),
