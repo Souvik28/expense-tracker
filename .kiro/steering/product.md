@@ -11,5 +11,10 @@ Personal, offline expense tracker for Android. Single user, INR only, India mark
 - Budget suggestions are rule-based, run on-device, and use 3-month and 6-month averages as baselines. They carry a "not financial advice" note.
 - Export to CSV/XLSX (opens in Google Sheets). Share text, image or PDF summaries through the Android share sheet.
 
+## Security
+- No accounts, no auth providers, no network access for user data. All data stays on the device.
+- Protect data with an optional biometric or PIN app lock, an encrypted local database (key in Android Keystore) and encrypted backup files that the user exports.
+- `allowBackup` is handled deliberately. No analytics or ads that read financial data.
+
 ## Out of scope for now
 Family groups, cloud sync, sign-in, bank/UPI/SMS integration, notification auto-capture, LLM summaries.
