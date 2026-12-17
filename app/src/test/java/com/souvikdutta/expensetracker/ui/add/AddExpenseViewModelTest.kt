@@ -81,6 +81,7 @@ class AddExpenseViewModelTest {
     private fun viewModel(expenseId: Long? = null) = AddExpenseViewModel(
         savedState = SavedStateHandle(if (expenseId != null) mapOf(Routes.EXPENSE_ID to expenseId) else emptyMap()),
         saveExpense = SaveExpense(ValidateExpense(clock), expenses, merchants, categories, methods, clock),
+        deleteExpense = com.souvikdutta.expensetracker.domain.usecase.DeleteExpense(expenses, clock),
         suggestMerchants = SuggestMerchants(merchants),
         applyUsualSplit = ApplyUsualSplit(),
         getEntryDefaults = GetEntryDefaults(merchants, methods),
@@ -303,6 +304,18 @@ class AddExpenseViewModelTest {
         val hit = vm.state.value.searchCategories("petrol").first()
         assertEquals("Fuel", hit.category.name)
         assertEquals("Transport", hit.group?.name)
+    }
+
+    @Test fun `deleting from the edit screen removes the expense and closes the screen`() {
+        val vm = viewModel().also { it.ready() }
+        vm.type("75"); vm.onCategory(groceries); vm.onSave(); vm.await({ it.saved }) {}
+        val id = allExpenses().single().id
+        val edit = viewModel(id)
+        edit.await({ it.loaded && it.amountText.isNotEmpty() }) {}
+        edit.onDelete()
+        edit.await({ it.saved }) {}
+        assertTrue(allExpenses().isEmpty())
+        assertEquals(null, runBlocking { expenses.get(id) })
     }
 
     @Test fun `editing loads the saved expense and keeps its creation time`() {

@@ -10,6 +10,8 @@ object TestTags {
     const val ADD_LINE = "add_line"
     const val LINE_CATEGORY = "line_category"
     const val MONTH_TOTAL = "month_total"
+    const val DELETE_EXPENSE = "delete_expense"
+    const val DELETE_CONFIRM = "delete_confirm"
     const val IMPORT_BUTTON = "import_button"
     const val IMPORT_LINK = "import_link"
     const val IMPORT_SAVE = "import_save"

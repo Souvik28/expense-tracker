@@ -121,6 +121,7 @@ data class AddExpenseUiState(
 class AddExpenseViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val saveExpense: SaveExpense,
+    private val deleteExpense: com.souvikdutta.expensetracker.domain.usecase.DeleteExpense,
     private val suggestMerchants: SuggestMerchants,
     private val applyUsualSplit: ApplyUsualSplit,
     private val getEntryDefaults: GetEntryDefaults,
@@ -340,4 +341,13 @@ class AddExpenseViewModel @Inject constructor(
     }
 
     fun onDismissFutureConfirmation() = _state.update { it.copy(askFutureConfirmation = false) }
+
+    /** Income spec requirement 5: delete the expense being edited. It is a soft delete, so reports stop counting it. */
+    fun onDelete() {
+        val id = editId ?: return
+        viewModelScope.launch {
+            deleteExpense(id)
+            _state.update { it.copy(saved = true) }
+        }
+    }
 }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -92,6 +93,7 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
     var picker by remember { mutableStateOf<Picker>(Picker.None) }
     var showDate by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val names = remember(state.groups) { state.groups.flatMap { it.categories }.associate { it.id to it.name } }
     val imeVisible = WindowInsets.isImeVisible
     val haptics = LocalHapticFeedback.current
@@ -107,6 +109,11 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f),
             )
+            if (state.isEdit) {
+                IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag(TestTags.DELETE_EXPENSE)) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Delete expense")
+                }
+            }
         }
 
         Column(
@@ -213,6 +220,17 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
     }
     if (showDate) DatePickerDialogFor(state.occurredAt, state.zoneId, { vm.onDateTime(it); showDate = false }, { showDate = false })
     if (showTime) TimePickerDialogFor(state.occurredAt, state.zoneId, { vm.onDateTime(it); showTime = false }, { showTime = false })
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete this expense?") },
+            text = { Text("It will no longer count in your totals and reports.") },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; vm.onDelete() }, modifier = Modifier.testTag(TestTags.DELETE_CONFIRM)) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep") } },
+        )
+    }
     if (state.askFutureConfirmation) {
         AlertDialog(
             onDismissRequest = vm::onDismissFutureConfirmation,
