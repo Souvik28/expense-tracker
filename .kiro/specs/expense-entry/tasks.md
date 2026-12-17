@@ -4,7 +4,7 @@
 - [x] 2. Theme: implement the dark and light theme tokens, typography with a bundled open-licence font, and shapes from steering `design.md`. Add previews.
 - [x] 3. `Money` value class with parsing and en-IN formatting, with unit tests.
 - [x] 4. Domain models and `SplitCalculator` with unit tests (remainders, discounts, fees).
-- [ ] 5. Room entities, DAOs and database, with DAO tests (transaction, soft delete, date-range query).
+- [x] 5. Room entities, DAOs and database, with DAO tests (transaction, soft delete, date-range query).
 - [ ] 6. Category seed data from `categories.md`, run on first launch, with a test.
 - [ ] 7. Repositories and use cases: `ValidateExpense`, `SaveExpense`, delete and undo, merchant suggestions. Unit tests.
 - [ ] 8. Hilt wiring and navigation graph.
