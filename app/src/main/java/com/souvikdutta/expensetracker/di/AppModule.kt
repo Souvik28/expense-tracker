@@ -37,6 +37,7 @@ object DatabaseModule {
     @Provides fun paymentMethodDao(db: AppDatabase): PaymentMethodDao = db.paymentMethodDao()
     @Provides fun tagDao(db: AppDatabase): TagDao = db.tagDao()
     @Provides fun expenseDao(db: AppDatabase): ExpenseDao = db.expenseDao()
+    @Provides fun incomeDao(db: AppDatabase): com.souvikdutta.expensetracker.data.db.IncomeDao = db.incomeDao()
     @Provides fun invoiceDao(db: AppDatabase): com.souvikdutta.expensetracker.data.db.InvoiceDao = db.invoiceDao()
 
     /** App settings, such as the invoices folder. */
@@ -56,6 +57,7 @@ abstract class RepositoryModule {
     @Binds abstract fun merchants(impl: MerchantRepositoryImpl): MerchantRepository
     @Binds abstract fun categories(impl: CategoryRepositoryImpl): CategoryRepository
     @Binds abstract fun paymentMethods(impl: PaymentMethodRepositoryImpl): PaymentMethodRepository
+    @Binds abstract fun incomes(impl: com.souvikdutta.expensetracker.data.repo.IncomeRepositoryImpl): com.souvikdutta.expensetracker.domain.repository.IncomeRepository
     @Binds abstract fun invoices(impl: com.souvikdutta.expensetracker.data.repo.InvoiceRepositoryImpl): com.souvikdutta.expensetracker.domain.repository.InvoiceRepository
 }
 
