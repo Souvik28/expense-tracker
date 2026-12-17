@@ -1,6 +1,5 @@
 package com.souvikdutta.expensetracker.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,7 +54,7 @@ private fun RowScope.KeypadKey(key: String, onKey: (String) -> Unit) {
             .weight(1f)
             .height(56.dp)
             .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button) {
+            .bouncyClickable(role = Role.Button) {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onKey(key)
             }
