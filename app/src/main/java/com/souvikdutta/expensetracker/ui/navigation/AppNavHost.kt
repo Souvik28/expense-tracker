@@ -21,8 +21,12 @@ object Routes {
     const val REVIEW = "review"
     const val MANAGE = "manage"
     const val IMPORT = "import"
+    const val INCOME = "income"
+    const val INCOME_ID = "incomeId"
+    const val INCOME_PATTERN = "income?$INCOME_ID={$INCOME_ID}"
 
     fun add(expenseId: Long? = null) = if (expenseId == null) ADD else "add?$EXPENSE_ID=$expenseId"
+    fun income(incomeId: Long? = null) = if (incomeId == null) INCOME else "income?$INCOME_ID=$incomeId"
 }
 
 private const val TRANSITION_MS = 260
@@ -36,6 +40,7 @@ fun AppNavHost(
     review: @Composable (NavHostController) -> Unit,
     manage: @Composable (NavHostController) -> Unit,
     import: @Composable (NavHostController) -> Unit,
+    income: @Composable (NavHostController, Long?) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -57,6 +62,13 @@ fun AppNavHost(
         composable(Routes.REVIEW) { review(navController) }
         composable(Routes.MANAGE) { manage(navController) }
         composable(Routes.IMPORT) { import(navController) }
+        composable(
+            route = Routes.INCOME_PATTERN,
+            arguments = listOf(navArgument(Routes.INCOME_ID) { type = NavType.LongType; defaultValue = -1L }),
+        ) { entry ->
+            val id = entry.arguments?.getLong(Routes.INCOME_ID)?.takeIf { it > 0 }
+            income(navController, id)
+        }
     }
 }
 

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.souvikdutta.expensetracker.ui.add.AddExpenseScreen
 import com.souvikdutta.expensetracker.ui.home.ExpenseListScreen
+import com.souvikdutta.expensetracker.ui.income.AddIncomeScreen
 import com.souvikdutta.expensetracker.ui.invoice.ImportScreen
 import com.souvikdutta.expensetracker.ui.invoice.SharedInvoice
 import com.souvikdutta.expensetracker.ui.invoice.SharedInvoiceInbox
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
                         review = { n -> ReviewScreen(onBack = { n.popBackStack() }, onOpen = { id -> n.navigate(Routes.add(id)) }) },
                         manage = { n -> ManageScreen(onBack = { n.popBackStack() }) },
                         import = { n -> ImportScreen(onBack = { n.popBackStack() }) },
+                        income = { n, _ -> AddIncomeScreen(onClose = { n.popBackStack() }) },
                     )
                 }
             }
