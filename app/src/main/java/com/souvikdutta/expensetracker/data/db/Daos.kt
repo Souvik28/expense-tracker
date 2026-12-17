@@ -21,6 +21,10 @@ interface CategoryDao {
     @Query("SELECT COUNT(*) FROM categories") suspend fun categoryCount(): Int
     @Query("SELECT * FROM category_groups WHERE archived = 0 ORDER BY sortOrder, name")
     fun observeGroups(): Flow<List<CategoryGroupEntity>>
+    /** Includes archived groups, so reports can still name the group of an old expense. */
+    @Query("SELECT * FROM category_groups ORDER BY sortOrder, name")
+    fun observeAllGroups(): Flow<List<CategoryGroupEntity>>
+
     @Query("SELECT * FROM categories WHERE archived = 0 ORDER BY groupId, sortOrder, name")
     fun observeActiveCategories(): Flow<List<CategoryEntity>>
     @Query("SELECT * FROM categories ORDER BY groupId, sortOrder, name")

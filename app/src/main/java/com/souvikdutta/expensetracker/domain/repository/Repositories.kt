@@ -67,6 +67,8 @@ interface MerchantRepository {
 
 interface CategoryRepository {
     fun observeGroups(): Flow<List<CategoryGroup>>
+    /** Every group, including archived ones. Used by reports. */
+    fun observeAllGroups(): Flow<List<CategoryGroup>>
     fun observeActiveCategories(): Flow<List<Category>>
     fun observeAllCategories(): Flow<List<Category>>
     suspend fun findByName(name: String): Category?

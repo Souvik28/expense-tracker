@@ -164,6 +164,7 @@ class MerchantRepositoryImpl @Inject constructor(private val dao: MerchantDao) :
 @Singleton
 class CategoryRepositoryImpl @Inject constructor(private val dao: CategoryDao) : CategoryRepository {
     override fun observeGroups(): Flow<List<CategoryGroup>> = dao.observeGroups().map { l -> l.map { it.toDomain() } }
+    override fun observeAllGroups(): Flow<List<CategoryGroup>> = dao.observeAllGroups().map { l -> l.map { it.toDomain() } }
     override fun observeActiveCategories(): Flow<List<Category>> = dao.observeActiveCategories().map { l -> l.map { it.toDomain() } }
     override fun observeAllCategories(): Flow<List<Category>> = dao.observeAllCategories().map { l -> l.map { it.toDomain() } }
     override suspend fun findByName(name: String): Category? = dao.findCategoryByName(name)?.toDomain()
