@@ -27,10 +27,13 @@ Acceptance criteria
 **User story:** As a user, I want categories and merchants so that spending is grouped meaningfully.
 
 Acceptance criteria
-1. The system SHALL provide default categories: Groceries, Food delivery, Dining out, Snacks, Household, Transport, Bills, Health, Shopping, Entertainment, EMI, Delivery and fees, Other.
-2. WHEN the user types a merchant name THEN the system SHALL suggest previously used merchants.
-3. WHEN the user picks a merchant used before THEN the system SHALL preselect the category last used with that merchant.
-4. The user SHALL be able to add, rename and archive categories. Archiving a category SHALL keep existing expenses linked to it.
+1. The system SHALL provide default category groups, each with default categories, as listed in `categories.md` in this folder.
+2. Each category SHALL belong to one group, and reports SHALL be viewable by group and by category.
+3. Each category SHALL be marked as Need, Want or Savings, which the budgeting suggestions use. The user MAY change this mark.
+4. WHEN the user types a merchant name THEN the system SHALL suggest previously used merchants.
+5. WHEN the user picks a merchant used before THEN the system SHALL preselect the category last used with that merchant.
+6. The user SHALL be able to add, rename, move between groups and archive categories and groups. Archiving SHALL keep existing expenses linked.
+7. Bill categories (electricity, water, internet, mobile, gas) and membership categories (gym, subscriptions) MAY be set as recurring, using the recurring-entry feature.
 
 ### 4. Split lines
 **User story:** As a user, I want to split one order across categories so that a Blinkit order is not one lump.
