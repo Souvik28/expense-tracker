@@ -1,0 +1,97 @@
+package com.souvikdutta.expensetracker.domain.invoice
+
+import com.souvikdutta.expensetracker.domain.money.Money
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+
+/** One line of an invoice ready for review. [isFee] lines are never learned as item rules. */
+data class ImportLine(
+    val label: String,
+    val amount: Money,
+    val categoryId: Long,
+    val needsCheck: Boolean,
+    val isFee: Boolean = false,
+)
+
+/** An invoice turned into an expense the user can review and save (smart-split requirement 6). */
+data class ImportDraft(
+    val merchantName: String?,
+    /** Merchant plus invoice number, used to refuse duplicates. Null when the invoice has no number. */
+    val invoiceKey: String?,
+    val occurredAt: Instant,
+    val zoneId: ZoneId,
+    val lines: List<ImportLine>,
+    val total: Money,
+) {
+    val linesSum: Money get() = lines.fold(Money.ZERO) { a, l -> a + l.amount }
+
+    /** Positive when lines are short of the total, negative when they exceed it. Must be zero to save. */
+    val remaining: Money get() = total - linesSum
+}
+
+object BuildImportDraft {
+
+    /** Requirement 2.5: differences up to ₹1 are rounding. */
+    val ROUNDING_LIMIT = Money(100)
+    const val ROUNDING_LABEL = "Rounding"
+    val INVOICE_TIME: LocalTime = LocalTime.NOON
+
+    /**
+     * @param fallbackCategoryId category for items nothing matches (requirement 1.4)
+     * @param feeCategoryId category for fee and rounding lines (requirement 1.5)
+     */
+    fun build(
+        invoice: ParsedInvoice,
+        categorizer: ItemCategorizer,
+        rules: Map<String, Long>,
+        fallbackCategoryId: Long,
+        feeCategoryId: Long,
+        clock: Clock,
+        zone: ZoneId,
+    ): ImportDraft {
+        val lines = mutableListOf<ImportLine>()
+        invoice.items.forEach { item ->
+            val c = categorizer.categorize(item.description, rules, fallbackCategoryId)
+            lines += ImportLine(item.description, item.amount, c.categoryId, c.needsCheck)
+        }
+        invoice.fees.forEach { lines += ImportLine(it.label, it.amount, feeCategoryId, needsCheck = false, isFee = true) }
+
+        val stated = invoice.statedTotal?.takeIf { it.isPositive }
+        val computed = invoice.computedTotal
+        val total = when {
+            lines.isEmpty() && stated != null -> {
+                // Requirement 2.6: nothing readable, so offer the total as one line to review.
+                lines += ImportLine("Order total", stated, fallbackCategoryId, needsCheck = true)
+                stated
+            }
+            stated == null -> computed
+            else -> {
+                val diff = stated - computed
+                val abs = if (diff.isNegative) -diff else diff
+                if (!diff.isZero && abs <= ROUNDING_LIMIT) {
+                    lines += ImportLine(ROUNDING_LABEL, diff, feeCategoryId, needsCheck = false, isFee = true)
+                }
+                stated
+            }
+        }
+
+        return ImportDraft(
+            merchantName = invoice.merchant.merchantName,
+            invoiceKey = invoice.invoiceNumber?.let { "${invoice.merchant.name}:${it.uppercase()}" },
+            occurredAt = occurredAt(invoice.date, clock, zone),
+            zoneId = zone,
+            lines = lines,
+            total = total,
+        )
+    }
+
+    /** Requirement 2.7: today's invoice uses the current time, an older one uses 12:00 on its date. */
+    fun occurredAt(date: LocalDate?, clock: Clock, zone: ZoneId): Instant {
+        val now = clock.instant()
+        if (date == null || date == now.atZone(zone).toLocalDate()) return now
+        return date.atTime(INVOICE_TIME).atZone(zone).toInstant()
+    }
+}
