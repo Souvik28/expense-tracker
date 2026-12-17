@@ -51,4 +51,5 @@ abstract class RepositoryModule {
     @Binds abstract fun merchants(impl: MerchantRepositoryImpl): MerchantRepository
     @Binds abstract fun categories(impl: CategoryRepositoryImpl): CategoryRepository
     @Binds abstract fun paymentMethods(impl: PaymentMethodRepositoryImpl): PaymentMethodRepository
+    @Binds abstract fun invoices(impl: com.souvikdutta.expensetracker.data.repo.InvoiceRepositoryImpl): com.souvikdutta.expensetracker.domain.repository.InvoiceRepository
 }

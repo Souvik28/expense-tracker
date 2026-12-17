@@ -103,6 +103,22 @@ class ExpenseRepositoryImpl @Inject constructor(
 }
 
 @Singleton
+class InvoiceRepositoryImpl @Inject constructor(
+    private val dao: com.souvikdutta.expensetracker.data.db.InvoiceDao,
+) : com.souvikdutta.expensetracker.domain.repository.InvoiceRepository {
+    override suspend fun rules(): Map<String, Long> = dao.rules().associate { it.normalizedName to it.categoryId }
+
+    override suspend fun learn(normalizedName: String, categoryId: Long, at: Instant) =
+        dao.upsertRule(com.souvikdutta.expensetracker.data.db.ItemRuleEntity(normalizedName, categoryId, at.toEpochMilli()))
+
+    override suspend fun findImport(key: String): Instant? = dao.findLiveImport(key)?.let { Instant.ofEpochMilli(it.importedAt) }
+
+    override suspend fun recordImport(key: String, expenseId: Long, at: Instant) {
+        dao.recordImport(com.souvikdutta.expensetracker.data.db.ImportedInvoiceEntity(invoiceKey = key, expenseId = expenseId, importedAt = at.toEpochMilli()))
+    }
+}
+
+@Singleton
 class MerchantRepositoryImpl @Inject constructor(private val dao: MerchantDao) : MerchantRepository {
 
     override suspend fun findByName(name: String): Merchant? = dao.findByName(name.trim())?.toDomain()

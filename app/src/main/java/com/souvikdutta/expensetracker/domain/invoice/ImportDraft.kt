@@ -14,7 +14,11 @@ data class ImportLine(
     val categoryId: Long,
     val needsCheck: Boolean,
     val isFee: Boolean = false,
-)
+    /** The category the app chose. When the user picks another one, the choice is learned. */
+    val suggestedCategoryId: Long = categoryId,
+) {
+    val changedByUser: Boolean get() = categoryId != suggestedCategoryId
+}
 
 /** An invoice turned into an expense the user can review and save (smart-split requirement 6). */
 data class ImportDraft(

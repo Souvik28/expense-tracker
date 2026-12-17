@@ -46,6 +46,15 @@ interface ExpenseRepository {
     fun observeCategoryUsage(since: Instant): Flow<List<CategoryUsage>>
 }
 
+interface InvoiceRepository {
+    /** Learned item rules: normalised item name to category ID. */
+    suspend fun rules(): Map<String, Long>
+    suspend fun learn(normalizedName: String, categoryId: Long, at: Instant)
+    /** When [key] was imported, if its expense still exists. */
+    suspend fun findImport(key: String): Instant?
+    suspend fun recordImport(key: String, expenseId: Long, at: Instant)
+}
+
 interface MerchantRepository {
     suspend fun findByName(name: String): Merchant?
     suspend fun findOrCreate(name: String, at: Instant): Merchant
