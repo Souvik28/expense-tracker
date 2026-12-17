@@ -25,6 +25,7 @@ interface CategoryDao {
     fun observeActiveCategories(): Flow<List<CategoryEntity>>
     @Query("SELECT * FROM categories ORDER BY groupId, sortOrder, name")
     fun observeAllCategories(): Flow<List<CategoryEntity>>
+    @Query("SELECT * FROM category_groups WHERE id = :id") suspend fun getGroup(id: Long): CategoryGroupEntity?
     @Query("SELECT * FROM categories WHERE id = :id") suspend fun getCategory(id: Long): CategoryEntity?
     @Query("SELECT * FROM categories WHERE name = :name LIMIT 1") suspend fun findCategoryByName(name: String): CategoryEntity?
 }
@@ -49,6 +50,7 @@ interface MerchantDao {
 interface PaymentMethodDao {
     @Insert suspend fun insert(method: PaymentMethodEntity): Long
     @Update suspend fun update(method: PaymentMethodEntity)
+    @Query("SELECT COUNT(*) FROM payment_methods") suspend fun count(): Int
     @Query("SELECT * FROM payment_methods WHERE id = :id") suspend fun get(id: Long): PaymentMethodEntity?
     @Query("SELECT * FROM payment_methods WHERE archived = 0 ORDER BY lastUsedAt DESC, name")
     fun observeActive(): Flow<List<PaymentMethodEntity>>
