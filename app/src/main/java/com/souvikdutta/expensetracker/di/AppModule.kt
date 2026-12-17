@@ -39,6 +39,13 @@ object DatabaseModule {
     @Provides fun expenseDao(db: AppDatabase): ExpenseDao = db.expenseDao()
     @Provides fun invoiceDao(db: AppDatabase): com.souvikdutta.expensetracker.data.db.InvoiceDao = db.invoiceDao()
 
+    /** App settings, such as the invoices folder. One instance per process, as DataStore requires. */
+    @Provides @Singleton
+    fun settings(@ApplicationContext context: Context): androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> =
+        androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+            produceFile = { java.io.File(context.filesDir, "datastore/settings.preferences_pb") },
+        )
+
     /** UTC clock. Screens convert to the user's zone for display. */
     @Provides @Singleton
     fun clock(): Clock = Clock.systemUTC()
