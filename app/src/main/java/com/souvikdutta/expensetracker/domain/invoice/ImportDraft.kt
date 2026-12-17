@@ -23,8 +23,13 @@ data class ImportLine(
 /** An invoice turned into an expense the user can review and save (smart-split requirement 6). */
 data class ImportDraft(
     val merchantName: String?,
-    /** Merchant plus invoice number, used to refuse duplicates. Null when the invoice has no number. */
+    /**
+     * Used to refuse duplicates: merchant plus order ID, or merchant plus invoice number when there is no order ID.
+     * One order is one expense, even when it was billed as several invoices. Null when neither is printed.
+     */
     val invoiceKey: String?,
+    /** Shown as the expense note, for example "Order 1234567890" or "Invoice 261108ABC". */
+    val reference: String? = null,
     val occurredAt: Instant,
     val zoneId: ZoneId,
     val lines: List<ImportLine>,
@@ -108,7 +113,9 @@ object BuildImportDraft {
 
         return ImportDraft(
             merchantName = invoice.merchant.merchantName,
-            invoiceKey = invoice.invoiceNumber?.let { "${invoice.merchant.name}:${it.uppercase()}" },
+            invoiceKey = invoice.orderId?.let { "${invoice.merchant.name}:ORDER:${it.uppercase()}" }
+                ?: invoice.invoiceNumber?.let { "${invoice.merchant.name}:${it.uppercase()}" },
+            reference = invoice.orderId?.let { "Order $it" } ?: invoice.invoiceNumber?.let { "Invoice $it" },
             occurredAt = occurredAt(invoice.date, clock, zone),
             zoneId = zone,
             lines = lines,

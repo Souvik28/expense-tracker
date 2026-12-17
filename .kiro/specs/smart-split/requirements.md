@@ -25,7 +25,10 @@ Acceptance criteria
 4. The system SHALL read fees listed after the items, such as "Handling Fee (Inclusive of GST)".
 5. The amount paid SHALL be the sum of the item amounts and fees. IF the invoice states a grand total and it differs from that sum by ₹1 or less THEN the system SHALL add a rounding line so the lines add up exactly. IF it differs by more THEN the system SHALL show the difference and let the user fix it before saving.
 6. IF no items can be read THEN the system SHALL still offer the stated total as one line in the Needs review list, or say the file could not be read.
-7. The invoice date SHALL become the expense date. Invoices carry no time of day, so the time SHALL be the current time when the invoice is from today, and 12:00 otherwise.
+7. The system SHALL read both layouts seen so far: Swiggy Instamart (numbered items with quantity, unit and HSN) and Blinkit (serial number, barcode, description, MRP, discount, quantity, tax columns and total, with per-item "Delivery and other charges" rows). Barcode fragments, HSN codes and packaging words such as "(Pack)" SHALL be removed from item names.
+8. WHEN one PDF holds several invoices for one order (Blinkit "merged" invoices from several sellers) THEN the system SHALL read each invoice, combine their items, add up repeated fees into one line, and use the sum of the invoice totals. Annexure tables that break down charges already on the invoice SHALL NOT be counted again.
+9. Dates SHALL be read in the forms dd-MM-yyyy, dd/MM/yyyy, dd MMM yyyy and yyyy-MM-dd.
+10. The invoice date SHALL become the expense date. Invoices carry no time of day, so the time SHALL be the current time when the invoice is from today, and 12:00 otherwise.
 
 ### 3. Invoice links (share or paste)
 **User story:** As a user, I want to share or paste an invoice link from the app, so that I do not download the file first.
@@ -58,7 +61,7 @@ Acceptance criteria
 2. The user SHALL be able to change a line's category with the category picker, change the date, and remove a line. Removing a line SHALL lower the total by its amount, for an item that was returned or not paid for.
 3. IF the lines and the total differ by more than ₹1 THEN the system SHALL show the difference and offer to add it as an "Unmatched amount" line marked "Check category". Saving SHALL be blocked until the difference is zero.
 4. Saving SHALL create one expense with one line per item and fee, using item names as line labels.
-5. The system SHALL refuse to import the same invoice twice (same merchant and invoice number, or the same file contents), and SHALL say when it was imported before.
+5. The system SHALL refuse to import the same order twice (same merchant and order ID, or invoice number when there is no order ID, or the same file contents), and SHALL say when it was imported before. The expense note SHALL show the merchant and the order or invoice number.
 
 ## Non-functional
 - Works on API 24 and above. All reading is on the device.

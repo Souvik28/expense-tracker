@@ -31,7 +31,8 @@ class BuildImportDraftTest {
         date: LocalDate? = LocalDate.of(2026, 11, 8),
         number: String? = "261108TESTX00001",
         merchant: InvoiceMerchant = InvoiceMerchant.INSTAMART,
-    ) = ParsedInvoice(merchant, number, "1", date, items, feeList, stated)
+        order: String? = "1",
+    ) = ParsedInvoice(merchant, number, order, date, items, feeList, stated)
 
     private fun build(inv: ParsedInvoice, rules: Map<String, Long> = emptyMap()) =
         BuildImportDraft.build(inv, categorizer, rules, groceries, fees, clock, ist)
@@ -53,7 +54,8 @@ class BuildImportDraftTest {
         )
         assertTrue(d.lines.none { it.needsCheck })
         assertTrue(d.lines.last().isFee)
-        assertEquals("INSTAMART:261108TESTX00001", d.invoiceKey)
+        assertEquals("INSTAMART:ORDER:1", d.invoiceKey)
+        assertEquals("Order 1", d.reference)
     }
 
     @Test fun `a difference of up to one rupee becomes a rounding line`() {
@@ -131,7 +133,9 @@ class BuildImportDraftTest {
         assertEquals(fixed, fixed.withUnmatchedLine(groceries))
     }
 
-    @Test fun `invoice without a number has no duplicate key`() {
-        assertNull(build(invoice(sampleItems, number = null)).invoiceKey)
+    @Test fun `duplicate key prefers the order ID, then the invoice number`() {
+        assertEquals("INSTAMART:261108TESTX00001", build(invoice(sampleItems, order = null)).invoiceKey)
+        assertEquals("Invoice 261108TESTX00001", build(invoice(sampleItems, order = null)).reference)
+        assertNull(build(invoice(sampleItems, number = null, order = null)).invoiceKey)
     }
 }

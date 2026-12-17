@@ -16,7 +16,10 @@ ParsedInvoice --BuildImportDraft(ItemCategorizer, rules)--> ImportDraft --review
   - The item section ends at "Invoice Value", "Item Total", "Sub Total" or "Total".
   - Fee lines after the items: labels containing handling, delivery, platform, packaging, small cart, surge or late night fee, with the last number on the line as the amount.
   - Stated total: the line after the fees that is only an amount, or a "Grand Total", "Total Amount" or "Amount Payable" line. "Amount in words" is ignored.
-  - Dates: `dd-MM-yyyy`, `dd/MM/yyyy`, `dd MMM yyyy`, `dd-MMM-yyyy`.
+  - Merged files: split at each "Tax Invoice" heading, parse each part, then combine items, merge fees with the same label, and sum the parts' totals.
+  - Blinkit table rows: `serial UPC description` followed by 8 to 11 number columns, the last being the total. Continuation lines drop a leading barcode fragment. Rows starting with "- -" are fees. A `Total` row ends the table and gives that invoice's total. The annexure is skipped.
+  - Each part tries the Blinkit table reader first, and falls back to the Instamart reader when it finds no table rows.
+  - Dates: `yyyy-MM-dd`, `dd-MM-yyyy`, `dd/MM/yyyy`, `dd MMM yyyy`, `dd-MMM-yyyy`.
   - Numbers are parsed with `Money.parse` after removing commas. A row with an amount that does not parse is skipped, not guessed.
 - `domain/invoice/ItemCategorizer`: normalises names (lowercase, remove brackets, digits, pack-size units such as g, kg, ml, l, pcs, pack, cm, x, punctuation; collapse spaces). Order: learned rule for the normalised name, then the longest keyword from `ItemKeywords` (category name to keywords), then the fallback (requirement 1.4). Returns category ID and whether it was a guess.
 - `domain/invoice/BuildImportDraft`: turns a `ParsedInvoice` into `ImportDraft` (merchant name, date and time, lines with label, amount, category and `needsCheck`), applies the ₹1 rounding rule with a line labelled "Rounding" in the fee category, and computes the remaining amount.
@@ -24,7 +27,7 @@ ParsedInvoice --BuildImportDraft(ItemCategorizer, rules)--> ImportDraft --review
 ## Data (Room version 2)
 Auto-migration 1 to 2 adds two tables. The migration is tested with `MigrationTestHelper` under Robolectric using the exported schemas.
 - `item_rules`: `normalizedName` (primary key), `categoryId` (foreign key, cascade on delete), `updatedAt`.
-- `imported_invoices`: `id`, `invoiceKey` (unique: merchant plus invoice number, or `sha256:` of the file), `expenseId` (nullable, set null on delete), `importedAt`.
+- `imported_invoices`: `id`, `invoiceKey` (unique: merchant plus order ID, else merchant plus invoice number, or `sha256:` of the file), `expenseId` (nullable, set null on delete), `importedAt`.
 
 ## Platform
 - `data/invoice/PdfTextExtractor`: PdfBox-Android `PDFTextStripper` with `sortByPosition = true`. `PDFBoxResourceLoader.init` runs once in `ExpenseTrackerApp`. Encrypted or broken PDFs return an error result.

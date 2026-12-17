@@ -65,10 +65,10 @@ class InvoiceImportTest {
 
     @After fun tearDown() = db.close()
 
-    private fun sample(number: String = "261108TESTX00001") = ParsedInvoice(
+    private fun sample(number: String? = "261108TESTX00001", order: String? = "1") = ParsedInvoice(
         merchant = InvoiceMerchant.INSTAMART,
         invoiceNumber = number,
-        orderId = "1",
+        orderId = order,
         date = LocalDate.of(2026, 11, 8),
         items = listOf(
             InvoiceItem("Rose Petals", Money.rupees(55)),
@@ -90,7 +90,7 @@ class InvoiceImportTest {
         assertEquals(listOf(id("Festivals and celebrations"), id("Home decor and furniture"), id(DefaultCategories.DELIVERY_FEES)), saved.lines.map { it.categoryId })
         assertEquals(LocalDate.of(2026, 11, 8), saved.occurredAt.atZone(ist).toLocalDate())
         assertTrue(!saved.needsReview) // split into several lines, so nothing to review
-        assertEquals("Invoice 261108TESTX00001", saved.note)
+        assertEquals("Instamart Order 1", saved.note)
     }
 
     @Test fun `the same invoice cannot be imported twice, unless its expense was deleted`() = runTest {
@@ -105,7 +105,7 @@ class InvoiceImportTest {
     }
 
     @Test fun `the same file is refused even without an invoice number`() = runTest {
-        val noNumber = sample().copy(invoiceNumber = null)
+        val noNumber = sample(number = null, order = null)
         val first = prepare(noNumber, fileSha256 = "abc", zone = ist) as PrepareResult.Ready
         save(first.draft, first.fileKey)
         assertTrue(prepare(noNumber, fileSha256 = "abc", zone = ist) is PrepareResult.AlreadyImported)
@@ -119,7 +119,7 @@ class InvoiceImportTest {
         save(changed, ready.fileKey)
 
         assertEquals(mapOf("rose petals" to decor), invoices.rules())
-        val next = prepare(sample(number = "OTHER-2"), zone = ist) as PrepareResult.Ready
+        val next = prepare(sample(number = "OTHER-2", order = "2"), zone = ist) as PrepareResult.Ready
         val rose = next.draft.lines.first { it.label == "Rose Petals" }
         assertEquals(decor, rose.categoryId)
         assertTrue(!rose.needsCheck)

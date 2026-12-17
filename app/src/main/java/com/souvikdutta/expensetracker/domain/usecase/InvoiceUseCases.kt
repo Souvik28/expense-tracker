@@ -70,7 +70,7 @@ class SaveInvoiceImport @Inject constructor(
             zoneId = draft.zoneId,
             merchantName = draft.merchantName,
             paymentMethodId = paymentMethodId,
-            note = draft.invoiceKey?.substringAfter(':')?.let { "Invoice $it" }.orEmpty(),
+            note = listOfNotNull(draft.merchantName, draft.reference).joinToString(" ").takeIf { draft.reference != null }.orEmpty(),
             lines = draft.lines.map { SplitLine(it.categoryId, it.amount, it.label) },
         )
         val result = saveExpense(expense, confirmFutureDate = true)

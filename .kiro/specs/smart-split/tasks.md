@@ -11,6 +11,10 @@ Prerequisite: the expense-entry spec is complete. Real invoices stay outside the
 - [x] 7. `InvoiceFolder` (choose, persist, scan, delete, release) with DataStore. _Requirements: 5.1 to 5.5_
 - [x] 8. Import screen and review screen, share intents, home entry point and waiting banner. ViewModel tests. _Requirements: 3.1, 3.4, 4.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3_
 - [x] 9. Instrumented test of the review and save flow, then update the README.
-- [ ] 10. Blinkit and Zepto layouts, once a sample of each is available. _Requirements: 2.2, 2.3_
+- [x] 10. Blinkit layout and merged invoices, from a real Blinkit PDF (anonymized fixture in `BlinkitInvoiceTest`). Duplicate key by order ID. _Requirements: 2.7, 2.8, 2.9, 6.5_
+- [ ] 11. Check a real Swiggy Instamart PDF on the phone and add its anonymized text as a fixture. _Requirements: 2.3, 2.7_
+- [ ] 12. Zepto layout, once a sample is available. _Requirements: 2.2, 2.7_
+
+Developer tool: `InvoiceDumpTool` (unit test source) writes the extracted text of every PDF in the folder named by `INVOICE_DUMP_DIR`. It is skipped unless that variable is set. Use it only on a private folder outside the repository.
 
 Each task ends with a passing build and tests, and one Conventional Commit.
