@@ -125,4 +125,8 @@ data class ExpenseWithDetails(
         associateBy = androidx.room.Junction(ExpenseTagCrossRef::class, parentColumn = "expenseId", entityColumn = "tagId"),
     )
     val tags: List<TagEntity>,
+    @Relation(parentColumn = "merchantId", entityColumn = "id")
+    val merchant: MerchantEntity?,
+    @Relation(parentColumn = "paymentMethodId", entityColumn = "id")
+    val paymentMethod: PaymentMethodEntity?,
 )

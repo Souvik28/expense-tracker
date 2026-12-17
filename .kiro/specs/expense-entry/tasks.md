@@ -5,8 +5,8 @@
 - [x] 3. `Money` value class with parsing and en-IN formatting, with unit tests.
 - [x] 4. Domain models and `SplitCalculator` with unit tests (remainders, discounts, fees).
 - [x] 5. Room entities, DAOs and database, with DAO tests (transaction, soft delete, date-range query).
-- [ ] 6. Category seed data from `categories.md`, run on first launch, with a test.
-- [ ] 7. Repositories and use cases: `ValidateExpense`, `SaveExpense`, delete and undo, merchant suggestions. Unit tests.
+- [x] 6. Category seed data from `categories.md`, run on first launch, with a test.
+- [x] 7. Repositories and use cases: `ValidateExpense`, `SaveExpense`, delete and undo, merchant suggestions. Unit tests.
 - [ ] 8. Hilt wiring and navigation graph.
 - [ ] 9. Add expense screen and ViewModel: keypad, categories, merchant, date and time, payment method, note, tags. Tests.
 - [ ] 10. Split editor with usual-split, fees and discounts. Tests.
