@@ -38,6 +38,7 @@ import com.souvikdutta.expensetracker.domain.report.Slice
 import com.souvikdutta.expensetracker.ui.TestTags
 import com.souvikdutta.expensetracker.ui.components.AnimatedAmountText
 import com.souvikdutta.expensetracker.ui.components.AppCard
+import com.souvikdutta.expensetracker.ui.components.appSegmentedColors
 import com.souvikdutta.expensetracker.ui.components.formatLong
 import com.souvikdutta.expensetracker.ui.components.revealOnEnter
 import com.souvikdutta.expensetracker.ui.theme.AppTheme
@@ -148,7 +149,7 @@ private fun LabelledAmount(label: String, amount: Money, modifier: Modifier = Mo
 private fun DonutCard(state: MonthDashboardUiState, report: PeriodReport, onMode: (DonutMode) -> Unit) {
     val title = if (state.donutMode == DonutMode.GROUPS) "Spending by group" else "Spending by category"
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Where it went", style = MaterialTheme.typography.titleMedium)
+        Text("Where it went", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
             val modes = DonutMode.entries
             modes.forEachIndexed { index, mode ->
@@ -156,6 +157,7 @@ private fun DonutCard(state: MonthDashboardUiState, report: PeriodReport, onMode
                     selected = mode == state.donutMode,
                     onClick = { onMode(mode) },
                     shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+                    colors = appSegmentedColors(),
                     modifier = Modifier.testTag(if (mode == DonutMode.GROUPS) TestTags.DONUT_GROUPS else TestTags.DONUT_CATEGORIES),
                 ) { Text(if (mode == DonutMode.GROUPS) "Groups" else "Categories") }
             }
@@ -188,7 +190,7 @@ private fun NeedsWantsCard(report: PeriodReport) {
     val description = "Needs ${report.need.format()}, $needPct percent of spending. Wants ${report.want.format()}, $wantPct percent." +
         if (report.invested.isPositive) " Invested ${report.invested.format()}." else ""
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Needs and wants", style = MaterialTheme.typography.titleMedium)
+        Text("Needs and wants", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
             SegmentedBar(
                 segments = listOf(
@@ -214,7 +216,7 @@ private fun NeedsWantsCard(report: PeriodReport) {
 private fun DailyCard(report: PeriodReport) {
     val highest = report.highestDay
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Spending by day", style = MaterialTheme.typography.titleMedium)
+        Text("Spending by day", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
             DailyBars(report.daily, dailyDescription(report.daily, highest), highlight = highest?.date)
         }
@@ -232,7 +234,7 @@ private fun DailyCard(report: PeriodReport) {
 @Composable
 private fun TopCategoriesCard(state: MonthDashboardUiState) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Top categories", style = MaterialTheme.typography.titleMedium)
+        Text("Top categories", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         state.topCategories.forEachIndexed { i, top ->
             Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag(TestTags.topCategory(top.slice.label))) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,7 +251,7 @@ private fun TopCategoriesCard(state: MonthDashboardUiState) {
 @Composable
 private fun TopMerchantsCard(merchants: List<Slice>) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Top merchants", style = MaterialTheme.typography.titleMedium)
+        Text("Top merchants", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         merchants.forEachIndexed { i, m ->
             Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${i + 1}. ${m.label}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

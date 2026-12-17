@@ -153,6 +153,8 @@ private fun Header(state: ExpenseListUiState, vm: ExpenseListViewModel, onManage
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = vm::nextMonth, enabled = !state.isCurrentMonth) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month") }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onImport, modifier = Modifier.testTag(TestTags.IMPORT_BUTTON)) { Text("Import") }
             TextButton(onClick = onManage) { Text("Manage") }
         }

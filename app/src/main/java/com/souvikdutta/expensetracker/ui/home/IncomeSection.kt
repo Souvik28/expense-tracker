@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.souvikdutta.expensetracker.domain.model.Income
 import com.souvikdutta.expensetracker.ui.TestTags
 import com.souvikdutta.expensetracker.ui.components.AppCard
+import com.souvikdutta.expensetracker.ui.components.appSegmentedColors
 import com.souvikdutta.expensetracker.ui.components.bouncyClickable
 import com.souvikdutta.expensetracker.ui.components.formatLong
 import com.souvikdutta.expensetracker.ui.components.formatTime
@@ -37,6 +38,7 @@ internal fun TabSwitch(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
+                colors = appSegmentedColors(),
                 modifier = Modifier.testTag(if (tab == HomeTab.INCOME) TestTags.INCOME_TAB else TestTags.EXPENSES_TAB),
             ) { Text(if (tab == HomeTab.INCOME) "Income" else "Expenses") }
         }
