@@ -134,7 +134,7 @@ erDiagram
 These rules are enforced in review and covered by tests. The full checklist is in `.kiro/skills/money-time-rules/SKILL.md`.
 
 - `Money` is a value class over `Long` paise. `+` and `-` use `Math.addExact` and `Math.subtractExact`, so overflow fails loudly.
-- Input is parsed with `Money.parse` and edited with `AmountInput.press`. Both reject more than 2 decimals.
+- Input is parsed with `Money.parse` and edited with `AmountInput.press`. Both reject more than 2 decimals. The keypad accepts expressions (+ âˆ’ Ã— Ã·); `AmountInput.evaluate` works them out with `BigDecimal` and rounds half up to paise.
 - Display uses `Money.format()`, which gives Indian grouping with the rupee sign, for example ₹1,23,456.00.
 - Splitting a total (`SplitCalculator`) floors each share and gives the leftover paise to the largest share, so lines always add up exactly.
 - Percentages in reports use integer arithmetic and round half up. Each share is rounded on its own, so a breakdown can add up to 99% or 101%.
@@ -194,6 +194,7 @@ flowchart LR
 ```
 
 - A line counts as spending unless its category kind is SAVINGS. Savings lines go to `invested` instead.
+- `Forecaster` adds trends and forecasts: a least-squares line through the last full months (at least 3), the next months on that line, and a month-end estimate from what was spent after today's date in the 3 months before. It uses `BigDecimal` and rounds half up to paise.
 - `byCategory`, `byGroup`, `byMerchant`, `need + want` and `daily` each add up exactly to `spent`. Tests check this.
 - `MonthDashboardViewModel` builds a report for the month and one for the previous month, then derives the comparison, the donut slices (at most 6, the rest merged into Others) and the top categories and merchants.
 - The home screen month card uses the same spending rule (`spendingOf`), and adds income and what is left.
@@ -204,7 +205,7 @@ flowchart LR
 flowchart LR
     Share["Share link or PDF, pick a file, or invoices folder"] --> Read["InvoiceReader: PdfBox text extraction on device"]
     Link["Shared link"] --> Check["InvoiceSources: HTTPS and allowlisted host only"] --> Read
-    Read --> Parse["InvoiceParser: GST invoice items, fees, totals"]
+    Read --> Parse["InvoiceParser: Instamart, Blinkit, Amazon, Flipkart, Nykaa, Myntra layouts"]
     Parse --> Cat["ItemCategorizer: learned rules, then keywords"]
     Cat --> Draft["BuildImportDraft: lines that add up to the paid total"]
     Draft --> Review["ImportScreen: user reviews and corrects"]
@@ -227,6 +228,7 @@ The invoices folder is chosen through the Storage Access Framework, so the app n
 - `android:allowBackup="false"`, with backup and data extraction rules that exclude the database, so financial data does not go to cloud backups.
 - `INTERNET` is used only to download a shared invoice. Links must be HTTPS and from an allowlisted host. Cleartext traffic is disabled.
 - Secrets, keystores, `local.properties` and `google-services.json` are ignored by Git.
+- The privacy policy, terms and open-source licences ship in `assets/legal` and are shown under Manage, then Privacy and legal. `PrivacyGuardTest` fails the build if the manifest, backup rules or dependencies stop matching the policy. See `docs/PLAY_STORE.md`.
 - Database encryption, app lock and encrypted export are planned (phase 8) and not built yet.
 
 ## Testing
@@ -248,12 +250,13 @@ Each feature has a spec in `.kiro/specs/<feature>/`: `requirements.md` (user sto
 | `expense-entry` | Done |
 | `smart-split` (invoice import) | Done |
 | `income` | Done |
-| `month-dashboard` | Tasks 1 to 4 done. Task 5 (tap a top category to open the filtered list) is open. |
+| `month-dashboard` | Done except task 5 (tap a top category to open the filtered list). Includes 3 and 6 month periods, trend and forecast. |
+| `play-store` | Icon, legal pages and privacy guards done. Name, trademark search and policy hosting are for the owner. |
 | `emi` | Spec written, not built |
 
 ## Known gaps and next steps
 
-- Reports for 3 months, 6 months, calendar year, financial year and custom ranges. The engine already takes any range; only the period picker and screens are missing.
+- Reports for the calendar year, financial year and custom ranges. The engine already takes any range; the dashboard offers 1, 3 and 6 months today.
 - Budgets and the budget ring on the home screen.
 - EMI plans and reminders (WorkManager).
 - Recurring entries and the rule-based suggestion engine.

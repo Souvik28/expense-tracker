@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,7 +58,7 @@ private fun CategoryKind.label() = when (this) {
 }
 
 @Composable
-fun ManageScreen(onBack: () -> Unit, viewModel: ManageViewModel = hiltViewModel()) {
+fun ManageScreen(onBack: () -> Unit, onLegal: () -> Unit = {}, viewModel: ManageViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var tab by remember { mutableStateOf(0) }
@@ -72,7 +73,8 @@ fun ManageScreen(onBack: () -> Unit, viewModel: ManageViewModel = hiltViewModel(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-                    Text("Manage", style = MaterialTheme.typography.titleLarge)
+                    Text("Manage", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.TextButton(onClick = onLegal, modifier = Modifier.testTag(com.souvikdutta.expensetracker.ui.TestTags.LEGAL_BUTTON)) { Text("Privacy and legal") }
                 }
                 TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Categories") })

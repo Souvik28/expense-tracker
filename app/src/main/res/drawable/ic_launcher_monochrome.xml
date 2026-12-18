@@ -1,18 +1,22 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon version of ic_launcher_foreground.xml: same shapes in one colour, lines cut out. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M54,28 A26,26 0 1 1 28,54"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="4.5" />
-    <path
-        android:pathData="M43,41 H65 M43,47.5 H65 M44.5,41 H52 A6.75,6.75 0 0 1 52,54.5 H44.5 M47,54.5 L58,68"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="4" />
+    <group android:translateX="-1.2" android:translateY="-2.2">
+        <clip-path android:pathData="M0,0 H108 V42.4 L0,65.6 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M40,28 H68 A4,4 0 0 1 72,32 V78 L68,75 L64,78 L60,75 L56,78 L52,75 L48,78 L44,75 L40,78 L36,75 V32 A4,4 0 0 1 40,28 Z M43,35 H65 A2,2 0 0 1 65,39 H43 A2,2 0 0 1 43,35 Z M43,43 H57 A2,2 0 0 1 57,47 H43 A2,2 0 0 1 43,43 Z" />
+    </group>
+    <group android:translateX="1.6" android:translateY="1.8">
+        <clip-path android:pathData="M0,65.6 L108,42.4 V108 H0 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M40,28 H68 A4,4 0 0 1 72,32 V78 L68,75 L64,78 L60,75 L56,78 L52,75 L48,78 L44,75 L40,78 L36,75 V32 A4,4 0 0 1 40,28 Z M43,59 H61 A2,2 0 0 1 61,63 H43 A2,2 0 0 1 43,59 Z M53,67 H65 A2,2 0 0 1 65,71 H53 A2,2 0 0 1 53,67 Z" />
+    </group>
 </vector>

@@ -65,10 +65,11 @@ class MainActivity : ComponentActivity() {
                         },
                         add = { n, _ -> AddExpenseScreen(onClose = { n.popBackStack() }) },
                         review = { n -> ReviewScreen(onBack = { n.popBackStack() }, onOpen = { id -> n.navigate(Routes.add(id)) }) },
-                        manage = { n -> ManageScreen(onBack = { n.popBackStack() }) },
+                        manage = { n -> ManageScreen(onBack = { n.popBackStack() }, onLegal = { n.navigate(Routes.LEGAL) }) },
                         import = { n -> ImportScreen(onBack = { n.popBackStack() }) },
                         income = { n, _ -> AddIncomeScreen(onClose = { n.popBackStack() }) },
                         dashboard = { n -> MonthDashboardScreen(onBack = { n.popBackStack() }) },
+                        legal = { n -> com.souvikdutta.expensetracker.ui.legal.LegalScreen(onBack = { n.popBackStack() }) },
                     )
                 }
             }

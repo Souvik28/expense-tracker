@@ -22,6 +22,7 @@ object Routes {
     const val MANAGE = "manage"
     const val IMPORT = "import"
     const val DASHBOARD = "dashboard"
+    const val LEGAL = "legal"
     const val MONTH = "month"
     const val DASHBOARD_PATTERN = "dashboard?$MONTH={$MONTH}"
     const val INCOME = "income"
@@ -47,6 +48,7 @@ fun AppNavHost(
     import: @Composable (NavHostController) -> Unit,
     income: @Composable (NavHostController, Long?) -> Unit,
     dashboard: @Composable (NavHostController) -> Unit,
+    legal: @Composable (NavHostController) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -68,6 +70,7 @@ fun AppNavHost(
         composable(Routes.REVIEW) { review(navController) }
         composable(Routes.MANAGE) { manage(navController) }
         composable(Routes.IMPORT) { import(navController) }
+        composable(Routes.LEGAL) { legal(navController) }
         composable(
             route = Routes.DASHBOARD_PATTERN,
             arguments = listOf(navArgument(Routes.MONTH) { type = NavType.StringType; nullable = true; defaultValue = null }),
