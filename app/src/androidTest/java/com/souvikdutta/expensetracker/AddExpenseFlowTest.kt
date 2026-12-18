@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -130,6 +131,19 @@ class AddExpenseFlowTest {
 
         compose.onNodeWithText("Undo").performClick()
         waitForText("₹42.00")
+    }
+
+    @Test fun keypadAddsUpAmountsBeforeSaving() {
+        compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
+        tapKeys("120")
+        compose.onNodeWithTag(TestTags.key(com.souvikdutta.expensetracker.domain.money.AmountInput.PLUS)).performClick()
+        tapKeys("80")
+        compose.onNodeWithTag(TestTags.key(com.souvikdutta.expensetracker.domain.money.AmountInput.TIMES)).performClick()
+        tapKeys("2")
+        compose.onNodeWithTag(TestTags.AMOUNT_RESULT).assertTextEquals("= ₹280")
+        pickSuggested("Groceries")
+        compose.onNodeWithTag(TestTags.SAVE_BUTTON).performClick()
+        waitForText("₹280.00")
     }
 
     @Test fun pressAndHoldAsksThenDeletesTheExpense() {

@@ -306,6 +306,22 @@ class AddExpenseViewModelTest {
         assertEquals("Transport", hit.group?.name)
     }
 
+    @Test fun `the keypad adds up amounts and the result is what is saved`() {
+        val vm = viewModel().also { it.ready() }
+        vm.type("120+80+45.50"); vm.onCategory(groceries)
+        assertEquals(Money(24550), vm.state.value.total)
+        vm.onSave(); vm.await({ it.saved }) {}
+        assertEquals(Money(24550), allExpenses().single().total)
+    }
+
+    @Test fun `a sum that comes to zero or less cannot be saved`() {
+        val vm = viewModel().also { it.ready() }
+        vm.type("50" + com.souvikdutta.expensetracker.domain.money.AmountInput.MINUS + "80"); vm.onCategory(groceries)
+        vm.onSave()
+        assertTrue(vm.state.value.amountError)
+        assertTrue(allExpenses().isEmpty())
+    }
+
     @Test fun `deleting from the edit screen removes the expense and closes the screen`() {
         val vm = viewModel().also { it.ready() }
         vm.type("75"); vm.onCategory(groceries); vm.onSave(); vm.await({ it.saved }) {}

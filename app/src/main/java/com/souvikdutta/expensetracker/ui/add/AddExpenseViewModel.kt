@@ -48,7 +48,7 @@ data class LineUi(
     val label: String = "",
     val isDiscount: Boolean = false,
 ) {
-    val amount: Money? get() = Money.parse(amountText)?.let { if (isDiscount) -it else it }
+    val amount: Money? get() = AmountInput.evaluate(amountText)?.takeIf { !it.isNegative }?.let { if (isDiscount) -it else it }
 }
 
 sealed interface KeypadTarget {
@@ -85,7 +85,8 @@ data class AddExpenseUiState(
     val askFutureConfirmation: Boolean = false,
     val saved: Boolean = false,
 ) {
-    val total: Money? get() = Money.parse(amountText)?.takeIf { it.isPositive }
+    /** The keypad works as a calculator, so the total is the result of what was typed (requirement 8). */
+    val total: Money? get() = AmountInput.evaluate(amountText)?.takeIf { it.isPositive }
     val amountError: Boolean get() = showErrors && total == null
     val categoryError: Boolean get() = showErrors && !splitEnabled && categoryId == null
     val lineSum: Money get() = lines.fold(Money.ZERO) { a, l -> a + (l.amount ?: Money.ZERO) }

@@ -83,6 +83,20 @@ Acceptance criteria
 8. Split lines SHALL use the same picker. For a mixed merchant, the suggestions SHALL lead with that merchant's usual split categories.
 9. The selected category SHALL be marked by more than colour (a check mark), and every tile and chip SHALL have an accessible label.
 
+### 8. Keypad calculator
+**User story:** As a user, I want to add up several amounts on the keypad, so that I can enter a bill made of many items without a separate calculator.
+
+Acceptance criteria
+1. The keypad SHALL offer plus, minus, times, divide and equals keys above the digits.
+2. WHEN the user types an expression such as 120 + 80 Ã— 3 THEN the system SHALL show the expression and its result (â‚¹360) as they type.
+3. Times and divide SHALL be worked out before plus and minus, left to right.
+4. The result SHALL be worked out exactly and rounded half up to whole paise only at the end.
+5. Each number in the expression SHALL follow the amount rules: one decimal point, at most 2 decimals and 9 integer digits.
+6. WHEN the user presses equals THEN the system SHALL replace the expression with its result, if the result is greater than zero.
+7. Pressing an operator right after another SHALL replace it. A trailing operator SHALL be ignored.
+8. IF the result is zero or less, or the expression divides by zero THEN the system SHALL block saving and say the sum must come to more than zero.
+9. The same keypad SHALL work for the expense amount, split line amounts and income.
+10. TalkBack SHALL read the expression in words and its total.
 ## Non-functional
 - Works fully offline, on API 24 and above.
 - Add screen opens in under 300 ms on a mid-range device.

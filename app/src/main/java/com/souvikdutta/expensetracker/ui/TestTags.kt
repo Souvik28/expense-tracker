@@ -13,6 +13,10 @@ object TestTags {
     const val DELETE_EXPENSE = "delete_expense"
     const val DELETE_CONFIRM = "delete_confirm"
     const val DELETE_BUTTON = "delete_button"
+    const val AMOUNT_EXPRESSION = "amount_expression"
+    const val AMOUNT_RESULT = "amount_result"
+    /** A keypad key, for example "key:+" or "key:7". */
+    fun key(key: String) = "key:$key"
     const val SAVE_INCOME = "save_income"
     const val ADD_INCOME_FAB = "add_income_fab"
     const val INCOME_TAB = "income_tab"

@@ -49,7 +49,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.souvikdutta.expensetracker.data.db.IncomeSource
 import com.souvikdutta.expensetracker.domain.money.AmountInput
 import com.souvikdutta.expensetracker.ui.TestTags
+import com.souvikdutta.expensetracker.ui.components.AmountDisplay
 import com.souvikdutta.expensetracker.ui.components.AppCard
+import com.souvikdutta.expensetracker.ui.components.amountDescription
 import com.souvikdutta.expensetracker.ui.components.DatePickerDialogFor
 import com.souvikdutta.expensetracker.ui.components.Keypad
 import com.souvikdutta.expensetracker.ui.components.TimePickerDialogFor
@@ -97,14 +99,10 @@ private fun AddIncomeContent(state: AddIncomeUiState, vm: AddIncomeViewModel, on
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            val description = "Amount received, ${AmountInput.display(state.amountText)}"
+            val description = amountDescription("Amount received", state.amountText)
             AppCard(modifier = Modifier.fillMaxWidth().semantics { contentDescription = description }) {
                 Text("Amount", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text(
-                    AmountInput.display(state.amountText),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = if (state.amountError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                )
+                AmountDisplay(state.amountText, isError = state.amountError)
                 if (state.amountError) {
                     Text("Enter an amount greater than zero", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }

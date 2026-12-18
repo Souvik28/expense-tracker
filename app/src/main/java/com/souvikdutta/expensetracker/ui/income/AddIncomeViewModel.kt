@@ -37,7 +37,7 @@ data class AddIncomeUiState(
     val askFutureConfirmation: Boolean = false,
     val saved: Boolean = false,
 ) {
-    val amount: Money? get() = Money.parse(amountText)
+    val amount: Money? get() = AmountInput.evaluate(amountText)
     val amountError: Boolean get() = showErrors && amount?.isPositive != true
 }
 

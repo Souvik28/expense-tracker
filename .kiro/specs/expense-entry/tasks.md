@@ -20,6 +20,7 @@
 - [x] 17. Suggestions in `AddExpenseUiState` for the main category and for split lines. ViewModel tests. _Requirements: 7.1, 7.2, 7.3, 7.8_
 - [x] 18. `CategorySuggestionRow` on the add screen and the new `CategoryPickerSheet` (search, suggested, group grid, drill-down, empty search state), with group icons and previews. _Requirements: 7.1, 7.4, 7.5, 7.6, 7.7, 7.9_
 - [x] 19. Instrumented tests: pick a suggested category in one tap, and find "Fuel" by searching "petrol". _Requirements: 7.1, 7.6_
+- [x] 20. Keypad calculator: `AmountInput` expressions with + - Ã— Ã· =, `AmountDisplay` with live result, operator row on `Keypad`. Unit, ViewModel and instrumented tests. _Requirements: 8.1 to 8.10_
 
 Each task ends with a passing build and tests, and one Conventional Commit.
 

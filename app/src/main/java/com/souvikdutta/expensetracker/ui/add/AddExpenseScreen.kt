@@ -58,7 +58,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.souvikdutta.expensetracker.domain.money.AmountInput
 import com.souvikdutta.expensetracker.domain.money.Money
 import com.souvikdutta.expensetracker.ui.TestTags
+import com.souvikdutta.expensetracker.ui.components.AmountDisplay
 import com.souvikdutta.expensetracker.ui.components.AppCard
+import com.souvikdutta.expensetracker.ui.components.amountDescription
+import com.souvikdutta.expensetracker.ui.components.formatEntry
 import com.souvikdutta.expensetracker.ui.components.bouncyClickable
 import com.souvikdutta.expensetracker.ui.components.CategoryPickerSheet
 import com.souvikdutta.expensetracker.ui.components.CategorySuggestionRow
@@ -253,7 +256,7 @@ private fun AddExpenseContent(state: AddExpenseUiState, vm: AddExpenseViewModel,
 @Composable
 private fun AmountHero(state: AddExpenseUiState, onClick: () -> Unit) {
     val active = state.target == KeypadTarget.Total
-    val description = "Amount paid, ${AmountInput.display(state.amountText)}"
+    val description = amountDescription("Amount paid", state.amountText)
     AppCard(
         modifier = Modifier.fillMaxWidth().bouncyClickable(onClick = onClick).semantics { contentDescription = description },
     ) {
@@ -262,12 +265,8 @@ private fun AmountHero(state: AddExpenseUiState, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelMedium,
             color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-            AmountInput.display(state.amountText),
-            style = MaterialTheme.typography.displayMedium,
-            color = if (state.amountError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-        )
-        if (state.amountError) Text("Enter an amount greater than zero", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        AmountDisplay(state.amountText, isError = state.amountError)
+        if (state.amountError) Text(if (AmountInput.isExpression(state.amountText)) "The sum must come to more than zero" else "Enter an amount greater than zero", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -312,7 +311,8 @@ private fun SplitEditor(
                     )
                     IconButton(onClick = { vm.onRemoveLine(line.key) }) { Icon(Icons.Filled.Close, contentDescription = "Remove line") }
                 }
-                val amountShown = (if (line.isDiscount) "-" else "") + AmountInput.display(line.amountText)
+                val amountShown = (if (line.isDiscount) "-" else "") + AmountInput.display(line.amountText) +
+            (if (AmountInput.isExpression(line.amountText)) " = " + (AmountInput.evaluate(line.amountText)?.formatEntry() ?: "?") else "")
                 Text(amountShown, style = MaterialTheme.typography.headlineMedium, color = if (line.isDiscount) AppTheme.colors.positive else MaterialTheme.colorScheme.onSurface)
                 val missingCategory = state.showErrors && line.categoryId == null
                 TextButton(onClick = { onPickCategory(line.key) }, modifier = Modifier.testTag(TestTags.LINE_CATEGORY)) {
