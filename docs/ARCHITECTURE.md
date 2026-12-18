@@ -250,13 +250,13 @@ Each feature has a spec in `.kiro/specs/<feature>/`: `requirements.md` (user sto
 | `expense-entry` | Done |
 | `smart-split` (invoice import) | Done |
 | `income` | Done |
-| `month-dashboard` | Done except task 5 (tap a top category to open the filtered list). Includes 3 and 6 month periods, trend and forecast. |
+| `month-dashboard` | Done except task 5 (tap a top category to open the filtered list). Includes 3, 6 and 12 month periods, trend and forecast. |
 | `play-store` | Icon, legal pages and privacy guards done. Name, trademark search and policy hosting are for the owner. |
 | `emi` | Spec written, not built |
 
 ## Known gaps and next steps
 
-- Reports for the calendar year, financial year and custom ranges. The engine already takes any range; the dashboard offers 1, 3 and 6 months today.
+- Reports for the calendar year, financial year and custom ranges. The engine already takes any range; the dashboard offers 1, 3, 6 and 12 months today.
 - Budgets and the budget ring on the home screen.
 - EMI plans and reminders (WorkManager).
 - Recurring entries and the rule-based suggestion engine.

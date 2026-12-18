@@ -15,7 +15,7 @@ A personal expense tracker for Android, built for Indian users (INR). All data s
 - Month-by-month list grouped by day, with filters by category, merchant and tag.
 - Delete a wrong entry by swiping it left, pressing and holding it, or with the Delete button on its edit screen. Undo is offered after deleting from the list.
 - Income: salary, freelance, interest, rent received, refunds and gifts, on their own tab. The month card shows spent, income and what is left.
-- Dashboard for one month, 3 months or 6 months: a donut chart by group or category, needs versus wants, spending by day, top categories and merchants, and the change from the period before.
+- Dashboard for one month, 3 months, 6 months or a year (the last 12 months): a donut chart by group or category, needs versus wants, spending by day, top categories and merchants, and the change from the period before.
 - Trend and forecast: spending for the last 6 months, where this month is heading, the next 3 months on the trend line, and whether spending is rising, falling or steady.
 - Privacy and legal pages in the app: the privacy policy, terms and open-source licences.
 - Manage categories (groups, Need, Want or Savings, archive) and merchants (mixed flag, rename).

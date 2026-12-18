@@ -9,4 +9,5 @@ Prerequisite: the income spec is complete (tasks 1 to 5), because the dashboard 
 - [x] 6. `Forecaster` (trend, next months, month-end) with JVM tests. _Requirements: 9.2, 9.3, 9.5, 9.6, 9.7_
 - [x] 7. Dashboard periods (Month, 3 months, 6 months) in the ViewModel, trend bars and forecasts, with Robolectric tests. _Requirements: 8.1 to 8.4, 9.1 to 9.3, 9.6_
 - [x] 8. `TrendChart`, period switch, trend card with words and the estimate note, previews. _Requirements: 8.2, 9.1, 9.4, 9.5, 9.8, 9.9_
+- [x] 9. Year view: 12-month period, 12 bars with short labels, trend over 12 months. Tests. _Requirements: 8.1, 9.1, 9.10_
 Each task ends with a passing build and tests, and one Conventional Commit.

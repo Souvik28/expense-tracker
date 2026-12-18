@@ -30,6 +30,12 @@ class DashboardTextTest {
         )
     }
 
+    @Test fun `bar labels shorten on a crowded chart`() {
+        val jan = java.time.YearMonth.of(2026, 1)
+        assertEquals("Jan", barLabel(jan, 9))
+        assertEquals("J", barLabel(jan, 15))
+    }
+
     @Test fun `period titles`() {
         val dec = java.time.YearMonth.of(2026, 12)
         assertEquals("December 2026", periodTitle(dec, dec))

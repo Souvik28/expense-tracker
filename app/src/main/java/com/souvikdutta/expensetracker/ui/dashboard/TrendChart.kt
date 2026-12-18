@@ -48,6 +48,9 @@ import java.util.Locale
 
 internal fun YearMonth.shortName(): String = month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
+/** Bar labels: "Jan" when there is room, "J" when the chart has more than 9 bars (the Year view). */
+internal fun barLabel(month: YearMonth, bars: Int): String = if (bars > 9) month.shortName().take(1) else month.shortName()
+
 /** TalkBack reads the same facts the bars show. */
 internal fun trendDescription(bars: List<TrendBar>): String {
     if (bars.isEmpty()) return "Spending by month. No data."
@@ -104,7 +107,7 @@ fun TrendChart(bars: List<TrendBar>, modifier: Modifier = Modifier) {
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             bars.forEach { b ->
                 Text(
-                    b.month.shortName(),
+                    barLabel(b.month, bars.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (b.inPeriod) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

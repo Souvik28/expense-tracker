@@ -40,10 +40,19 @@ import javax.inject.Inject
 enum class DonutMode { GROUPS, CATEGORIES }
 
 /** How many months the dashboard covers, ending with the selected month (trends requirement 1). */
-enum class DashboardPeriod(val months: Int, val label: String, val previousLabel: String, val sameTimeLabel: String) {
-    MONTH(1, "Month", "last month", "this time last month"),
-    THREE_MONTHS(3, "3 months", "the 3 months before", "the same point in the 3 months before"),
-    SIX_MONTHS(6, "6 months", "the 6 months before", "the same point in the 6 months before"),
+enum class DashboardPeriod(
+    val months: Int,
+    /** Short label for the switch, as in the design rules (Month, 3M, 6M, Year). */
+    val label: String,
+    /** What TalkBack reads for [label]. */
+    val spoken: String,
+    val previousLabel: String,
+    val sameTimeLabel: String,
+) {
+    MONTH(1, "Month", "Month", "last month", "this time last month"),
+    THREE_MONTHS(3, "3M", "3 months", "the 3 months before", "the same point in the 3 months before"),
+    SIX_MONTHS(6, "6M", "6 months", "the 6 months before", "the same point in the 6 months before"),
+    YEAR(12, "Year", "12 months", "the 12 months before", "the same point in the 12 months before"),
 }
 
 /** A category in the top list, with how it moved against the previous period. */
@@ -125,7 +134,7 @@ class MonthDashboardViewModel @Inject constructor(
         val range = span(m, p.months)
         val previousRange = span(m.minusMonths(p.months.toLong()), p.months)
         // One query covers this period, the one before it and the trend history.
-        val history = maxOf(2 * p.months, HISTORY_MONTHS + 1)
+        val history = maxOf(2 * p.months, trendMonths(p) + 1)
         val all = span(m, history)
         return combine(
             expenses.observe(ExpenseFilter(from = all.from, to = all.to)),
@@ -147,7 +156,7 @@ class MonthDashboardViewModel @Inject constructor(
                 current = build(range, withIncome = true),
                 previous = build(compareTo, withIncome = false),
                 comparedSoFar = running,
-                months = (0..HISTORY_MONTHS).associate { back -> m.minusMonths(back.toLong()).let { it to monthReport(it, list, cats, groups) } },
+                months = (0..trendMonths(p)).associate { back -> m.minusMonths(back.toLong()).let { it to monthReport(it, list, cats, groups) } },
             )
         }
     }
@@ -166,7 +175,8 @@ class MonthDashboardViewModel @Inject constructor(
         val today = clock.instant().atZone(zone).toLocalDate()
         val firstInPeriod = month.minusMonths(period.months - 1L)
         // Full months only for the trend: the current month is not over yet.
-        val fullMonths = (if (isCurrent) (HISTORY_MONTHS downTo 1) else (HISTORY_MONTHS - 1 downTo 0))
+        val window = trendMonths(period)
+        val fullMonths = (if (isCurrent) (window downTo 1) else (window - 1 downTo 0))
             .map { month.minusMonths(it.toLong()) }
             .map { MonthTotal(it, months[it]?.spent ?: Money.ZERO) }
             .dropWhile { !it.amount.isPositive } // months before the user started tracking are not zeros
@@ -177,7 +187,7 @@ class MonthDashboardViewModel @Inject constructor(
             Forecaster.monthEnd(months[month]?.spent ?: Money.ZERO, today.dayOfMonth, earlier)
         } else null
 
-        val shown = (TREND_MONTHS - 1 downTo 0).map { month.minusMonths(it.toLong()) }
+        val shown = (window - 1 downTo 0).map { month.minusMonths(it.toLong()) }
         val bars = shown.map { ym ->
             val spent = months[ym]?.spent ?: Money.ZERO
             val extra = if (ym == currentMonth && monthEnd != null) (monthEnd - spent).takeIf { it.isPositive } ?: Money.ZERO else Money.ZERO
@@ -216,10 +226,11 @@ class MonthDashboardViewModel @Inject constructor(
         const val ARG_MONTH = "month"
         const val MAX_SLICES = 6
         const val TOP_COUNT = 5
-        /** Full months looked at for the trend line. */
+        /** Full months looked at for the trend line, and bars on the chart, unless the period is longer. */
         const val HISTORY_MONTHS = 6
-        /** Months shown on the trend chart before any forecast. */
-        const val TREND_MONTHS = 6
+
+        /** 6 months normally, all 12 for the Year view. */
+        fun trendMonths(period: DashboardPeriod) = maxOf(HISTORY_MONTHS, period.months)
         const val FORECAST_AHEAD = 3
         /** Earlier months used to estimate the rest of the current month. */
         const val FORECAST_BASE_MONTHS = 3

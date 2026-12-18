@@ -80,6 +80,7 @@ class MonthDashboardViewModelTest {
 
     private fun category(name: String) = ids.getOrPut(name) { runBlocking { categories.findByName(name)!!.id } }
     private fun day(month: Int, day: Int): Instant = LocalDate.of(2026, month, day).atTime(12, 0).atZone(zone).toInstant()
+    private fun day2(year: Int, month: Int, day: Int): Instant = LocalDate.of(year, month, day).atTime(12, 0).atZone(zone).toInstant()
 
     private fun spend(rupees: Long, at: Instant, categoryName: String = "Groceries", merchant: String? = null) = runBlocking {
         saveExpense(ExpenseDraft(
@@ -243,6 +244,32 @@ class MonthDashboardViewModelTest {
         assertTrue(!s.comparedSoFar)
         assertEquals(Money.rupees(6_000), s.previousSpent)
         assertEquals("last month", s.comparisonLabel)
+    }
+
+    @Test fun `Year covers 12 months, compares with the 12 before, and charts all 12 with a forecast`() {
+        // Clock: 20 May 2026. Spending from May 2025 to April 2026 grows by 100 a month, with one entry in June 2024 and one in May 2024.
+        spend(9_000, day2(2024, 6, 10))
+        spend(7_000, day2(2024, 5, 10)) // before the earlier 12 months
+        (0 until 12).forEach { i ->
+            val ym = YearMonth.of(2025, 5).plusMonths(i.toLong())
+            spend(1_000L + i * 100L, day2(ym.year, ym.monthValue, 10))
+        }
+        spend(500, day(5, 5))
+        val vm = viewModel()
+        vm.setPeriod(DashboardPeriod.YEAR)
+        val s = vm.await { it.period == DashboardPeriod.YEAR && it.report?.spent?.isPositive == true }
+        assertEquals(YearMonth.of(2025, 6), s.firstMonth)
+        // Jun 2025 to May 2026: eleven months at 1,100 to 2,100, plus 500 so far in May.
+        assertEquals(Money.rupees((1..11).sumOf { 1_000L + it * 100L } + 500), s.report!!.spent)
+        assertTrue(s.comparedSoFar)
+        // The 12 months before, cut to the same point: Jun 2024 to 20 May 2025.
+        assertEquals(Money.rupees(9_000 + 1_000), s.previousSpent)
+        assertEquals(12 + 3, s.trendBars.size)
+        assertEquals(YearMonth.of(2025, 6), s.trendBars.first().month)
+        assertTrue(s.trendBars.filter { !it.isFuture }.all { it.inPeriod })
+        assertEquals(TrendDirection.RISING, s.trend!!.direction)
+        assertEquals(12, s.trend!!.months)
+        assertEquals(Money.rupees(100), s.trend!!.perMonth)
     }
 
     @Test fun `a deleted expense is not counted`() {

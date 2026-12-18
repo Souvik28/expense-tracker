@@ -56,7 +56,7 @@ Acceptance criteria
 **User story:** As a user, I want the dashboard for the last 3 or 6 months too, so that I see more than one month at a time.
 
 Acceptance criteria
-1. The dashboard SHALL offer Month, 3 months and 6 months. A longer period SHALL end with the month in the header and include the months before it.
+1. The dashboard SHALL offer Month, 3 months (3M), 6 months (6M) and Year (the last 12 months). A longer period SHALL end with the month in the header and include the months before it. TalkBack SHALL read the short labels in full.
 2. The header SHALL name the period, for example "Oct to Dec 2026".
 3. Every figure (summary, donut, needs and wants, top lists) SHALL cover the whole period, and comparisons SHALL be with the period of the same length just before it ("the 3 months before").
 4. Spending by day SHALL be shown for a single month only.
@@ -66,7 +66,8 @@ Acceptance criteria
 **User story:** As a user, I want to see whether my spending is going up or down and where it is heading, so that I can act early.
 
 Acceptance criteria
-1. The dashboard SHALL show spending for each of the last 6 months as bars, with the months in the selected period highlighted and month names under the bars.
+1. The dashboard SHALL show spending for each of the last 6 months as bars (all 12 in the Year view), with the months in the selected period highlighted and month names under the bars. When there are more than 9 bars the names SHALL be shortened to their first letter.
+10. In the Year view the trend line SHALL be fitted over the last 12 full months instead of 6.
 2. FOR the current month the system SHALL estimate the month-end total as what was spent so far plus the average of what was spent after today's date in the 3 months before, and SHALL say it in words ("On track for about â‚¹52,000 by 31 Dec").
 3. FOR the current month the system SHALL forecast the next 3 months from a straight line fitted (least squares) to the full months before it. A forecast SHALL never be below zero.
 4. Forecast amounts SHALL be drawn differently from spent amounts (lighter, with a dashed outline) and named in a legend.

@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -95,7 +97,7 @@ private fun DashboardHeader(state: MonthDashboardUiState, vm: MonthDashboardView
     }
 }
 
-/** Month, 3 months or 6 months, ending with the month in the header (trends requirement 1). */
+/** Month, 3 months, 6 months or a year, ending with the month in the header (trends requirement 8.1). */
 @Composable
 private fun PeriodSwitch(selected: DashboardPeriod, onSelect: (DashboardPeriod) -> Unit) {
     val periods = DashboardPeriod.entries
@@ -106,8 +108,8 @@ private fun PeriodSwitch(selected: DashboardPeriod, onSelect: (DashboardPeriod) 
                 onClick = { onSelect(p) },
                 shape = SegmentedButtonDefaults.itemShape(index, periods.size),
                 colors = appSegmentedColors(),
-                modifier = Modifier.testTag(TestTags.period(p.name)),
-            ) { Text(p.label) }
+                modifier = Modifier.testTag(TestTags.period(p.name)).semantics { contentDescription = p.spoken },
+            ) { Text(p.label, maxLines = 1) }
         }
     }
 }
