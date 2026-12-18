@@ -40,10 +40,10 @@ import javax.inject.Inject
 enum class DonutMode { GROUPS, CATEGORIES }
 
 /** How many months the dashboard covers, ending with the selected month (trends requirement 1). */
-enum class DashboardPeriod(val months: Int, val label: String, val previousLabel: String) {
-    MONTH(1, "Month", "last month"),
-    THREE_MONTHS(3, "3 months", "the 3 months before"),
-    SIX_MONTHS(6, "6 months", "the 6 months before"),
+enum class DashboardPeriod(val months: Int, val label: String, val previousLabel: String, val sameTimeLabel: String) {
+    MONTH(1, "Month", "last month", "this time last month"),
+    THREE_MONTHS(3, "3 months", "the 3 months before", "the same point in the 3 months before"),
+    SIX_MONTHS(6, "6 months", "the 6 months before", "the same point in the 6 months before"),
 }
 
 /** A category in the top list, with how it moved against the previous period. */
@@ -61,8 +61,13 @@ data class MonthDashboardUiState(
     val isCurrentMonth: Boolean = true,
     val loading: Boolean = true,
     val report: PeriodReport? = null,
-    /** Spending in the period just before this one, of the same length. */
+    /**
+     * Spending in the period just before this one, of the same length. While the period is still running it is
+     * cut to the same number of days, so half a month is not compared with a whole one.
+     */
     val previousSpent: Money = Money.ZERO,
+    /** True when [previousSpent] covers only the same days of the previous period. */
+    val comparedSoFar: Boolean = false,
     val comparison: Comparison = Comparison.NoBaseline,
     val donutMode: DonutMode = DonutMode.GROUPS,
     /** At most [MonthDashboardViewModel.MAX_SLICES], the rest merged into Others. */
@@ -81,6 +86,7 @@ data class MonthDashboardUiState(
     val isEmpty: Boolean
         get() = report?.let { it.expenseCount == 0 && !it.income.isPositive } ?: false
     val firstMonth: YearMonth get() = month.minusMonths(period.months - 1L)
+    val comparisonLabel: String get() = if (comparedSoFar) period.sameTimeLabel else period.previousLabel
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -109,6 +115,7 @@ class MonthDashboardViewModel @Inject constructor(
         val current: PeriodReport,
         val previous: PeriodReport,
         val months: Map<YearMonth, PeriodReport>,
+        val comparedSoFar: Boolean,
     )
 
     private fun span(last: YearMonth, months: Int) =
@@ -127,11 +134,19 @@ class MonthDashboardViewModel @Inject constructor(
             categories.observeAllGroups(),
         ) { list, income, cats, groups ->
             fun build(r: DateRange, withIncome: Boolean) = ReportEngine.build(r, zone, list, if (withIncome) income else emptyList(), cats, groups)
+            // While this period is running, compare with the same stretch of the previous one.
+            val now = clock.instant()
+            val running = now.isBefore(range.to) && now.isAfter(range.from)
+            val compareTo = if (running) {
+                val end = previousRange.from.plus(java.time.Duration.between(range.from, now))
+                DateRange(previousRange.from, minOf(end, previousRange.to))
+            } else previousRange
             Data(
                 month = m,
                 period = p,
                 current = build(range, withIncome = true),
-                previous = build(previousRange, withIncome = false),
+                previous = build(compareTo, withIncome = false),
+                comparedSoFar = running,
                 months = (0..HISTORY_MONTHS).associate { back -> m.minusMonths(back.toLong()).let { it to monthReport(it, list, cats, groups) } },
             )
         }
@@ -179,6 +194,7 @@ class MonthDashboardViewModel @Inject constructor(
             loading = false,
             report = current,
             previousSpent = previous.spent,
+            comparedSoFar = comparedSoFar,
             comparison = ReportEngine.comparison(current.spent, previous.spent),
             donutMode = mode,
             donutSlices = ReportEngine.topWithOthers(source, MAX_SLICES, current.spent),

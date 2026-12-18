@@ -60,6 +60,7 @@ Acceptance criteria
 2. The header SHALL name the period, for example "Oct to Dec 2026".
 3. Every figure (summary, donut, needs and wants, top lists) SHALL cover the whole period, and comparisons SHALL be with the period of the same length just before it ("the 3 months before").
 4. Spending by day SHALL be shown for a single month only.
+5. WHILE the selected period is still running THEN the comparison SHALL use the same number of days of the previous period and say so ("than this time last month"), so a part month is not compared with a whole one.
 
 ### 9. Trend and forecast
 **User story:** As a user, I want to see whether my spending is going up or down and where it is heading, so that I can act early.

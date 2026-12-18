@@ -166,7 +166,7 @@ private fun SummaryCard(state: MonthDashboardUiState, report: PeriodReport) {
             is Comparison.Down -> AppTheme.colors.positive
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
-        Text(comparisonText(state.comparison, state.period.previousLabel), style = MaterialTheme.typography.bodyMedium, color = tone, modifier = Modifier.testTag(TestTags.DASHBOARD_COMPARISON))
+        Text(comparisonText(state.comparison, state.comparisonLabel), style = MaterialTheme.typography.bodyMedium, color = tone, modifier = Modifier.testTag(TestTags.DASHBOARD_COMPARISON))
         if (report.income.isPositive) {
             val left = report.left
             Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -290,7 +290,7 @@ private fun TopCategoriesCard(state: MonthDashboardUiState) {
                     Text("${top.slice.percent}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(top.slice.amount.format(showPaise = false), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
                 }
-                Text(comparisonText(top.change, state.period.previousLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(comparisonText(top.change, state.comparisonLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

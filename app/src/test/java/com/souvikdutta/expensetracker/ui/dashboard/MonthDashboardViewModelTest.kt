@@ -223,6 +223,28 @@ class MonthDashboardViewModelTest {
         assertNull(s.trend)
     }
 
+    @Test fun `mid-month the comparison uses the same days of last month`() {
+        // Clock: 20 May. April spending on the 10th counts, on the 28th does not yet.
+        spend(1_000, day(4, 10))
+        spend(5_000, day(4, 28))
+        spend(1_500, day(5, 12))
+        val s = viewModel().await { it.report?.spent?.isPositive == true }
+        assertTrue(s.comparedSoFar)
+        assertEquals(Money.rupees(1_000), s.previousSpent)
+        assertEquals(Comparison.Up(Money.rupees(500), 50), s.comparison)
+        assertEquals("this time last month", s.comparisonLabel)
+    }
+
+    @Test fun `a finished month is compared with the whole month before`() {
+        spend(1_000, day(3, 10))
+        spend(5_000, day(3, 28))
+        spend(2_000, day(4, 12))
+        val s = viewModel("2026-04").await { it.report?.spent?.isPositive == true }
+        assertTrue(!s.comparedSoFar)
+        assertEquals(Money.rupees(6_000), s.previousSpent)
+        assertEquals("last month", s.comparisonLabel)
+    }
+
     @Test fun `a deleted expense is not counted`() {
         spend(900, day(5, 4))
         spend(100, day(5, 5))
