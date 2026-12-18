@@ -140,7 +140,7 @@ class AddExpenseFlowTest {
         tapKeys("80")
         compose.onNodeWithTag(TestTags.key(com.souvikdutta.expensetracker.domain.money.AmountInput.TIMES)).performClick()
         tapKeys("2")
-        compose.onNodeWithTag(TestTags.AMOUNT_RESULT).assertTextEquals("= ₹280")
+        compose.onNodeWithTag(TestTags.AMOUNT_RESULT, useUnmergedTree = true).assertTextEquals("= ₹280")
         pickSuggested("Groceries")
         compose.onNodeWithTag(TestTags.SAVE_BUTTON).performClick()
         waitForText("₹280.00")
