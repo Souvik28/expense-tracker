@@ -43,7 +43,7 @@ private val rows = listOf(
 @Composable
 fun Keypad(onKey: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             operatorRow.forEach { key -> KeypadKey(key, onKey, isOperator = true) }
         }
         rows.forEach { row ->
