@@ -61,7 +61,33 @@ The Digital Personal Data Protection Rules were notified in November 2025 ([PIB]
 
 Shipped in the app under Privacy and legal: Apache License 2.0 (AndroidX, Compose, Kotlin, Hilt, Room, PdfBox-Android), the PdfBox-Android NOTICE, and the SIL Open Font License for Inter. If you add a library, check its licence (Apache-2.0 or MIT only, per `.kiro/steering/tech.md`) and add its notice.
 
-## 8. Before each release
+## 8. Building and uploading a release
+
+### Upload key (one time, already done)
+
+- The upload key is `C:\Users\souvi\keystores\expense-tracker-upload.jks` (alias `upload`). Its passwords are in `keystore.properties` at the project root. Git ignores both.
+- **Back up both files somewhere safe outside this computer** (for example an encrypted USB drive or a password manager). Without them you cannot publish updates until Google resets the key, which takes days.
+- Use **Play App Signing** (the default). Google keeps the key that signs the app on users' phones; this upload key only proves the upload came from you.
+- Upload certificate SHA-256: `F7:EC:15:8A:FB:8F:A2:75:0F:B9:01:71:5B:74:90:04:C6:1B:77:81:4E:CD:66:B8:DA:3B:2C:DD:26:2F:C1:E2`
+
+### Build
+
+```
+gradlew.bat bundleRelease
+```
+
+The signed bundle is `app/build/outputs/bundle/release/app-release.aab`. Raise `versionCode` in `app/build.gradle.kts` by 1 for every upload after the first.
+
+Always install the release APK (`gradlew.bat assembleRelease`) on a device and try adding an expense, the dashboard and a PDF import before uploading. The release build shrinks the code, and some problems only show up there.
+
+### First upload in Play Console
+
+1. **Set up your app** tasks on the Dashboard: privacy policy URL (section 1), app access, ads, content rating, target audience, Data safety (section 2), Financial features (section 3), government apps. Then the store listing: name, short and full description, the 512 px icon from `docs/brand/play-icon-512.png`, a 1024 x 500 feature graphic, and at least 2 phone screenshots with made-up data.
+2. **Testing, Internal testing:** create a release, upload `app-release.aab`, add yourself as a tester, roll out. Install it from the opt-in link and try it on your phone.
+3. **Testing, Closed testing:** personal developer accounts created after 13 November 2023 must run a closed test with at least 12 testers who stay opted in for 14 days before production is unlocked ([Play Console Help](https://support.google.com/googleplay/android-developer/answer/14151465)). Create a closed track, upload the same bundle, invite 12 or more people by email or Google Group, and keep them opted in.
+4. **Production:** after 14 days, apply for production access from the Dashboard, answer the questions about your test, then create a production release.
+
+## 9. Before each release
 
 - [ ] `testDebugUnitTest` passes, including `PrivacyGuardTest`.
 - [ ] The policy's effective date is updated if anything in it changed.
