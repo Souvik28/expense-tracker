@@ -17,6 +17,7 @@ import com.souvikdutta.expensetracker.domain.model.IncomeDraft
 import com.souvikdutta.expensetracker.domain.money.Money
 import com.souvikdutta.expensetracker.domain.report.Comparison
 import com.souvikdutta.expensetracker.domain.report.ReportEngine
+import com.souvikdutta.expensetracker.domain.report.TrendDirection
 import com.souvikdutta.expensetracker.domain.split.SplitLine
 import com.souvikdutta.expensetracker.domain.usecase.DeleteExpense
 import com.souvikdutta.expensetracker.domain.usecase.SaveExpense
@@ -173,6 +174,53 @@ class MonthDashboardViewModelTest {
         assertEquals(6, cats.donutSlices.size)
         assertEquals("Groceries", cats.donutSlices.first().label)
         assertEquals(cats.report!!.spent, cats.donutSlices.fold(Money.ZERO) { a, s -> a + s.amount })
+    }
+
+    @Test fun `3 months covers the selected month and the two before it, and compares with the 3 before that`() {
+        spend(1_000, day(1, 10)) // previous period (Nov to Jan)
+        spend(2_000, day(2, 10))
+        spend(3_000, day(3, 10))
+        spend(4_000, day(4, 10))
+        spend(5_000, day(5, 10)) // after the period
+        val vm = viewModel("2026-04")
+        vm.setPeriod(DashboardPeriod.THREE_MONTHS)
+        val s = vm.await { it.period == DashboardPeriod.THREE_MONTHS && it.report?.spent?.isPositive == true }
+        assertEquals(YearMonth.of(2026, 2), s.firstMonth)
+        assertEquals(Money.rupees(9_000), s.report!!.spent) // Feb, Mar, Apr
+        assertEquals(Money.rupees(1_000), s.previousSpent)
+        assertEquals(Comparison.Up(Money.rupees(8_000), 800), s.comparison)
+    }
+
+    @Test fun `the trend chart shows 6 months, and the current month gets a month-end and 3 future forecasts`() {
+        // Clock: 20 May 2026. Four full months before it, rising by 1,000 a month, each with rent on the 1st.
+        listOf(1 to 10_000L, 2 to 11_000L, 3 to 12_000L, 4 to 13_000L).forEach { (m, total) ->
+            spend(8_000, day(m, 1), "House rent")
+            spend(total - 8_000 - 1_000, day(m, 10))
+            spend(1_000, day(m, 25)) // after the 20th
+        }
+        spend(8_000, day(5, 1), "House rent")
+        spend(2_500, day(5, 12))
+        val s = viewModel().await { it.monthEndForecast != null }
+        assertEquals(6 + 3, s.trendBars.size)
+        assertEquals(YearMonth.of(2025, 12), s.trendBars.first().month)
+        val may = s.trendBars.first { it.month == YearMonth.of(2026, 5) }
+        assertEquals(Money.rupees(10_500), may.spent)
+        // Each earlier month spent 1,000 after the 20th, so May is heading for 11,500.
+        assertEquals(Money.rupees(11_500), s.monthEndForecast)
+        assertEquals(Money.rupees(1_000), may.forecast)
+        assertEquals(TrendDirection.RISING, s.trend!!.direction)
+        assertEquals(Money.rupees(1_000), s.trend!!.perMonth)
+        val future = s.trendBars.filter { it.isFuture }
+        assertEquals(listOf(YearMonth.of(2026, 6), YearMonth.of(2026, 7), YearMonth.of(2026, 8)), future.map { it.month })
+        assertEquals(listOf(15_000L, 16_000L, 17_000L).map(Money::rupees), future.map { it.forecast })
+    }
+
+    @Test fun `a past month shows no forecast, and too little history shows no trend`() {
+        spend(500, day(4, 10))
+        val s = viewModel("2026-04").await { it.report?.spent?.isPositive == true }
+        assertNull(s.monthEndForecast)
+        assertTrue(s.trendBars.none { it.isFuture })
+        assertNull(s.trend)
     }
 
     @Test fun `a deleted expense is not counted`() {

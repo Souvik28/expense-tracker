@@ -32,6 +32,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.souvikdutta.expensetracker.domain.money.Money
 import com.souvikdutta.expensetracker.domain.report.Comparison
+import com.souvikdutta.expensetracker.domain.report.TrendDirection
 import com.souvikdutta.expensetracker.domain.report.PeriodReport
 import com.souvikdutta.expensetracker.domain.report.ReportEngine
 import com.souvikdutta.expensetracker.domain.report.Slice
@@ -54,16 +55,19 @@ fun MonthDashboardScreen(onBack: () -> Unit, viewModel: MonthDashboardViewModel 
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { DashboardHeader(state, viewModel, onBack) }
+        item { PeriodSwitch(state.period, viewModel::setPeriod) }
         val report = state.report
         if (report != null) {
             if (state.isEmpty) {
                 item { EmptyDashboard(state) }
+                if (state.trendBars.any { it.spent.isPositive }) item { TrendCard(state) }
             } else {
                 item { Reveal(0) { SummaryCard(state, report) } }
                 if (report.spent.isPositive) {
                     item { Reveal(1) { DonutCard(state, report, viewModel::setDonutMode) } }
                     item { Reveal(2) { NeedsWantsCard(report) } }
-                    item { Reveal(3) { DailyCard(report) } }
+                    item { Reveal(3) { TrendCard(state) } }
+                    if (state.period == DashboardPeriod.MONTH) item { Reveal(4) { DailyCard(report) } }
                     if (state.topCategories.isNotEmpty()) item { Reveal(4) { TopCategoriesCard(state) } }
                     if (state.topMerchants.isNotEmpty()) item { Reveal(5) { TopMerchantsCard(state.topMerchants) } }
                 }
@@ -83,11 +87,55 @@ private fun DashboardHeader(state: MonthDashboardUiState, vm: MonthDashboardView
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
         IconButton(onClick = vm::previousMonth) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month") }
         Text(
-            "${state.month.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} ${state.month.year}",
+            periodTitle(state.firstMonth, state.month),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = vm::nextMonth, enabled = !state.isCurrentMonth) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month") }
+    }
+}
+
+/** Month, 3 months or 6 months, ending with the month in the header (trends requirement 1). */
+@Composable
+private fun PeriodSwitch(selected: DashboardPeriod, onSelect: (DashboardPeriod) -> Unit) {
+    val periods = DashboardPeriod.entries
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        periods.forEachIndexed { index, p ->
+            SegmentedButton(
+                selected = p == selected,
+                onClick = { onSelect(p) },
+                shape = SegmentedButtonDefaults.itemShape(index, periods.size),
+                colors = appSegmentedColors(),
+                modifier = Modifier.testTag(TestTags.period(p.name)),
+            ) { Text(p.label) }
+        }
+    }
+}
+
+/** Spending by month with the forecast, and the trend in words (trends requirements 2 and 3). */
+@Composable
+private fun TrendCard(state: MonthDashboardUiState) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Text("Trend and forecast", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        val forecast = state.monthEndForecast
+        val today = state.today
+        val spentNow = state.trendBars.firstOrNull { it.month == state.month && !it.isFuture }?.spent ?: Money.ZERO
+        if (forecast != null && today != null) {
+            Text(
+                monthEndText(forecast, spentNow, today),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 8.dp).testTag(TestTags.MONTH_END_FORECAST),
+            )
+        }
+        Column(modifier = Modifier.padding(vertical = 12.dp)) { TrendChart(state.trendBars) }
+        val tone = when (state.trend?.direction) {
+            TrendDirection.RISING -> AppTheme.colors.caution
+            TrendDirection.FALLING -> AppTheme.colors.positive
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+        Text(trendText(state.trend), style = MaterialTheme.typography.bodyMedium, color = tone, modifier = Modifier.testTag(TestTags.TREND_TEXT))
+        Text(ESTIMATE_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -96,7 +144,7 @@ private fun EmptyDashboard(state: MonthDashboardUiState) {
     AppCard(modifier = Modifier.fillMaxWidth().testTag(TestTags.DASHBOARD_EMPTY)) {
         Text("Nothing to show yet", style = MaterialTheme.typography.titleMedium)
         Text(
-            "No expenses or income in ${state.month.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}. Add some and the split appears here.",
+            "No expenses or income in ${periodTitle(state.firstMonth, state.month)}. Add some and the split appears here.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -118,7 +166,7 @@ private fun SummaryCard(state: MonthDashboardUiState, report: PeriodReport) {
             is Comparison.Down -> AppTheme.colors.positive
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
-        Text(comparisonText(state.comparison), style = MaterialTheme.typography.bodyMedium, color = tone, modifier = Modifier.testTag(TestTags.DASHBOARD_COMPARISON))
+        Text(comparisonText(state.comparison, state.period.previousLabel), style = MaterialTheme.typography.bodyMedium, color = tone, modifier = Modifier.testTag(TestTags.DASHBOARD_COMPARISON))
         if (report.income.isPositive) {
             val left = report.left
             Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -242,7 +290,7 @@ private fun TopCategoriesCard(state: MonthDashboardUiState) {
                     Text("${top.slice.percent}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(top.slice.amount.format(showPaise = false), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
                 }
-                Text(comparisonText(top.change), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(comparisonText(top.change, state.period.previousLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -52,6 +52,28 @@ Acceptance criteria
 2. Totals by category, by group, by kind, by day and by merchant SHALL each add up exactly to the spending total, in tests.
 3. Deleted expenses and deleted income SHALL NOT be counted.
 
+### 8. Longer periods
+**User story:** As a user, I want the dashboard for the last 3 or 6 months too, so that I see more than one month at a time.
+
+Acceptance criteria
+1. The dashboard SHALL offer Month, 3 months and 6 months. A longer period SHALL end with the month in the header and include the months before it.
+2. The header SHALL name the period, for example "Oct to Dec 2026".
+3. Every figure (summary, donut, needs and wants, top lists) SHALL cover the whole period, and comparisons SHALL be with the period of the same length just before it ("the 3 months before").
+4. Spending by day SHALL be shown for a single month only.
+
+### 9. Trend and forecast
+**User story:** As a user, I want to see whether my spending is going up or down and where it is heading, so that I can act early.
+
+Acceptance criteria
+1. The dashboard SHALL show spending for each of the last 6 months as bars, with the months in the selected period highlighted and month names under the bars.
+2. FOR the current month the system SHALL estimate the month-end total as what was spent so far plus the average of what was spent after today's date in the 3 months before, and SHALL say it in words ("On track for about â‚¹52,000 by 31 Dec").
+3. FOR the current month the system SHALL forecast the next 3 months from a straight line fitted (least squares) to the full months before it. A forecast SHALL never be below zero.
+4. Forecast amounts SHALL be drawn differently from spent amounts (lighter, with a dashed outline) and named in a legend.
+5. The system SHALL describe the trend in words: rising or falling by about a stated amount each month, or steady when the monthly change is under 3% of the average.
+6. IF there are fewer than 3 full months of spending THEN the system SHALL show no trend line or forecast and say how much history is needed. Months before the first expense SHALL NOT count as zero.
+7. Amounts SHALL be worked out exactly and rounded half up to whole paise. No floating point SHALL be used for amounts.
+8. The card SHALL say the figures are estimates from the user's own data, worked out on the phone, and not financial advice.
+9. TalkBack SHALL read each month's amount and the forecasts.
 ## Non-functional
 - Charts are drawn with Compose Canvas, with no new library.
 - Chart colours come from theme tokens, and meet 3:1 contrast against the card surface. Adjacent slices have a gap.
