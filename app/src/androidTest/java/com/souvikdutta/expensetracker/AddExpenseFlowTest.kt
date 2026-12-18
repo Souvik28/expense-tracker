@@ -196,8 +196,9 @@ class AddExpenseFlowTest {
     @Test fun splitOrderMustBalanceBeforeSaving() {
         compose.onNodeWithTag(TestTags.ADD_EXPENSE_FAB).performClick()
         tapKeys("850")
-        compose.onNodeWithTag(TestTags.SPLIT_SWITCH).performClick()
-        compose.onNodeWithTag(TestTags.LINE_CATEGORY).performClick()
+        compose.onNodeWithTag(TestTags.SPLIT_SWITCH).performScrollTo().performClick()
+        waitForTag(TestTags.LINE_CATEGORY)
+        compose.onNodeWithTag(TestTags.LINE_CATEGORY).performScrollTo().performClick()
         waitForTag("picker_" + TestTags.categoryChip("Groceries"))
         compose.onNodeWithTag("picker_" + TestTags.categoryChip("Groceries")).performClick()
         // The first item starts with the full amount, so the order is balanced.

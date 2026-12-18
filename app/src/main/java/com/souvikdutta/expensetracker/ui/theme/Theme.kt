@@ -2,6 +2,7 @@ package com.souvikdutta.expensetracker.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -96,7 +97,10 @@ fun ExpenseTrackerTheme(
             colorScheme = scheme,
             typography = Typography,
             shapes = AppShapes,
-            content = content,
-        )
+        ) {
+            // Icons and text that set no colour use LocalContentColor, which is black by default. Screens that are not
+            // inside a Scaffold or Surface (dashboard, add screens, legal) would then draw black on the dark background.
+            CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)
+        }
     }
 }
