@@ -37,9 +37,11 @@ class PrepareInvoiceImport @Inject constructor(
         val groceries = all.firstOrNull { it.name == "Groceries" } ?: return PrepareResult.NotReady
         val fees = all.firstOrNull { it.name == DefaultCategories.DELIVERY_FEES } ?: return PrepareResult.NotReady
 
-        // Requirement 1.4: a single-category merchant falls back to its usual category, a mixed one to Groceries.
+        // Requirement 1.4: a single-category merchant falls back to its usual category. Otherwise the store's own
+        // default (Nykaa: personal care, Myntra: clothing, Amazon and Flipkart: online shopping), else Groceries.
         val merchant = invoice.merchant.merchantName?.let { merchants.findByName(it) }
-        val fallback = merchant?.takeIf { !it.isMixed }?.lastCategoryId ?: groceries.id
+        val storeDefault = invoice.merchant.defaultCategory?.let { name -> all.firstOrNull { it.name == name }?.id }
+        val fallback = merchant?.takeIf { !it.isMixed }?.lastCategoryId ?: storeDefault ?: groceries.id
 
         val draft = BuildImportDraft.build(
             invoice = invoice,

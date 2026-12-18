@@ -20,14 +20,18 @@ Acceptance criteria
 
 Acceptance criteria
 1. The system SHALL extract text from the PDF on the device.
-2. The system SHALL detect the merchant (Swiggy Instamart, Blinkit, Zepto, or Unknown), the invoice number, the order ID and the invoice date when present.
+2. The system SHALL detect the merchant (Swiggy Instamart, Blinkit, Zepto, Amazon, Flipkart, Myntra, Nykaa, or Unknown), the invoice number, the order ID and the invoice date when present.
 3. The system SHALL read each item's description and final amount, including descriptions that span several lines.
 4. The system SHALL read fees listed after the items, such as "Handling Fee (Inclusive of GST)".
 5. The amount paid SHALL be the sum of the item amounts and fees. IF the invoice states a grand total and it differs from that sum by ₹1 or less THEN the system SHALL add a rounding line so the lines add up exactly. IF it differs by more THEN the system SHALL show the difference and let the user fix it before saving.
 6. IF no items can be read THEN the system SHALL still offer the stated total as one line in the Needs review list, or say the file could not be read.
 7. The system SHALL read both layouts seen so far: Swiggy Instamart (numbered items with quantity, unit and HSN) and Blinkit (serial number, barcode, description, MRP, discount, quantity, tax columns and total, with per-item "Delivery and other charges" rows). Barcode fragments, HSN codes and packaging words such as "(Pack)" SHALL be removed from item names.
 8. WHEN one PDF holds several invoices for one order (Blinkit "merged" invoices from several sellers) THEN the system SHALL read each invoice, combine their items, add up repeated fees into one line, and use the sum of the invoice totals. Annexure tables that break down charges already on the invoice SHALL NOT be counted again.
-9. Dates SHALL be read in the forms dd-MM-yyyy, dd/MM/yyyy, dd MMM yyyy and yyyy-MM-dd.
+9. Dates SHALL be read in the forms dd-MM-yyyy, dd/MM/yyyy, dd.MM.yyyy, dd MMM yyyy and yyyy-MM-dd.
+11. The system SHALL read marketplace invoices: Amazon.in (numbered items with wrapped titles and a `unit [qty] net rate% tax-type tax total` row, CGST and SGST on two lines, `TOTAL:`), Flipkart (title on the row or above it, Gross, Discount, Taxable, tax and Total columns, SAC service rows), Nykaa (description and SKU lines followed by a row of numbers, fee rows for COD, shipping and gift wrap, `GRAND TOTAL`) and Myntra (seller invoice plus Myntra's fee invoice, amounts written with Rs).
+12. WHEN a file holds a fee invoice and a goods invoice for the same order (Amazon, Flipkart, Myntra) THEN the system SHALL read both. Service rows and fee words (shipping, COD, platform, offer processing, credit card fee) SHALL become fee lines. Rows of zero SHALL be left out. A negative row, such as a Flipkart exchange credit, SHALL be kept as a negative line.
+13. Product names SHALL be shortened: Amazon titles to the part before the first `|`, and SKU, FSN, ASIN, IMEI, HSN and tax-rate text removed.
+14. Items no keyword or rule matches SHALL fall back to the store's default category: Nykaa to personal care, Myntra to clothing, Amazon and Flipkart to online shopping.
 10. The invoice date SHALL become the expense date. Invoices carry no time of day, so the time SHALL be the current time when the invoice is from today, and 12:00 otherwise.
 
 ### 3. Invoice links (share or paste)

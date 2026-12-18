@@ -55,6 +55,12 @@ object ItemKeywords {
             "face cream", "hair oil", "razor", "shaving", "gillette", "sanitary", "pads", "whisper", "stayfree",
             "lip balm", "kajal", "lipstick", "nail", "comb", "cotton", "ear buds", "handwash", "hand wash", "dettol",
             "sanitizer", "savlon",
+            // Beauty and grooming (Nykaa, Amazon)
+            "eyeliner", "kohl", "mascara", "foundation", "concealer", "compact", "primer", "blush", "highlighter powder",
+            "lip", "lip gloss", "lip liner", "lip balm", "makeup", "make up", "nail polish", "nail paint", "serum", "toner",
+            "cleanser", "face mask", "sheet mask", "hair mask", "hair serum", "hair colour", "hair color", "gel cream",
+            "body lotion", "night cream", "day cream", "sun screen", "spf", "trimmer", "beard", "eau de parfum",
+            "eau de toilette", "fragrance", "skincare", "skin care", "cocoa butter", "lip care", "shea butter", "body butter",
         ),
         "Medicines" to listOf(
             "tablet", "tablets", "syrup", "paracetamol", "crocin", "dolo", "vicks", "band aid", "bandage", "ointment",
@@ -73,7 +79,8 @@ object ItemKeywords {
         "Home decor and furniture" to listOf(
             "urli", "urli bowl", "vase", "decor", "showpiece", "cushion", "cushion cover", "curtain", "curtains",
             "bedsheet", "bed sheet", "pillow", "lamp", "photo frame", "wall art", "planter", "plant pot", "home centre",
-            "rug", "doormat", "artificial plant",
+            "rug", "doormat", "artificial plant", "wardrobe", "sofa", "mattress", "bed frame", "study table",
+            "dining table", "office chair", "bookshelf", "shoe rack", "tv unit", "recliner",
         ),
         "Books and stationery" to listOf(
             "notebook", "pen", "pens", "pencil", "eraser", "sharpener", "stapler", "a4", "sticky notes", "glue",
@@ -81,7 +88,18 @@ object ItemKeywords {
         ),
         "Electronics and gadgets" to listOf(
             "charger", "cable", "usb", "earphones", "headphones", "earbuds", "power bank", "mouse", "keyboard",
-            "adapter", "extension board",
+            "adapter", "extension board", "laptop", "smartphone", "mobile phone", "handsets", "iphone", "ipad",
+            "smartwatch", "smart watch", "television", "smart tv", "led tv", "monitor", "router", "speaker", "soundbar",
+            "bluetooth", "ssd", "hard disk", "pendrive", "pen drive", "memory card", "printer", "camera", "tws",
+            "neckband", "redmi", "oneplus", "realme", "iqoo", "poco",
+        ),
+        "Clothing and footwear" to listOf(
+            "shirt", "t-shirt", "tshirt", "t shirt", "polo", "jeans", "trousers", "chinos", "joggers", "track pants",
+            "shorts", "kurta", "kurti", "kurta set", "saree", "sari", "lehenga", "dupatta", "salwar", "dress", "top",
+            "tops", "skirt", "jacket", "blazer", "coat", "overcoat", "sweater", "sweatshirt", "hoodie", "cardigan",
+            "leggings", "jeggings", "innerwear", "bra", "briefs", "boxers", "trunks", "vest", "socks", "nightwear",
+            "pyjama", "pajama", "shoes", "sneakers", "sandals", "slippers", "flip flops", "heels", "flats", "loafers",
+            "boots", "footwear", "ethnic wear", "sportswear", "activewear", "belt", "cap", "scarf", "stole",
         ),
     )
 
@@ -89,5 +107,8 @@ object ItemKeywords {
     val feeWords: List<String> = listOf(
         "handling fee", "handling charge", "delivery", "platform fee", "packaging", "packing charge", "small cart",
         "surge", "late night", "convenience fee", "rain fee", "service fee",
+        // Marketplace charges (Amazon, Flipkart, Myntra, Nykaa)
+        "shipping", "cod charge", "cash on delivery", "gift wrap", "giftwrap", "processing fee", "offer handling",
+        "credit card fee", "payment handling", "secure packaging", "freight", "platform & shipping",
     )
 }

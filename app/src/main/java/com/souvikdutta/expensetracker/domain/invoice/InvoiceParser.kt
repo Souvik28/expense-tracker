@@ -6,11 +6,18 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Locale
 
-/** Merchants whose invoice layout the parser knows. [merchantName] matches the seeded merchant. */
-enum class InvoiceMerchant(val merchantName: String?, private val markers: List<String>) {
+/**
+ * Merchants whose invoice layout the parser knows. [merchantName] matches the merchant saved with the expense.
+ * [defaultCategory] is used for items no keyword or rule matches, when the merchant has no usual category yet.
+ */
+enum class InvoiceMerchant(val merchantName: String?, private val markers: List<String>, val defaultCategory: String? = null) {
     INSTAMART("Instamart", listOf("instamart", "spwave", "swiggy")),
     BLINKIT("Blinkit", listOf("blinkit", "blink commerce", "grofers")),
     ZEPTO("Zepto", listOf("zepto", "kiranakart", "geddit")),
+    NYKAA("Nykaa", listOf("nykaa"), "Personal care, salon and spa"),
+    MYNTRA("Myntra", listOf("myntra"), "Clothing and footwear"),
+    FLIPKART("Flipkart", listOf("flipkart"), ONLINE_SHOPPING),
+    AMAZON("Amazon", listOf("amazon.in", "amazon seller services", "asspl-amazon", "amazon retail india"), ONLINE_SHOPPING),
     UNKNOWN(null, emptyList());
 
     companion object {
@@ -20,6 +27,8 @@ enum class InvoiceMerchant(val merchantName: String?, private val markers: List<
         }
     }
 }
+
+private const val ONLINE_SHOPPING = "Online shopping: Amazon, Flipkart, Myntra"
 
 data class InvoiceItem(val description: String, val amount: Money)
 data class InvoiceFee(val label: String, val amount: Money)
@@ -58,18 +67,20 @@ object InvoiceParser {
     private val grandTotal = Regex("^(grand total|total amount|amount payable|total payable|order total|net payable)\\b", RegexOption.IGNORE_CASE)
     private val stopWords = Regex("^(annexure|amount in words|terms|declaration|authori[sz]ed)", RegexOption.IGNORE_CASE)
 
-    private val invoiceNumber = Regex("invoice\\s*(?:no|number|#)\\.?\\s*:?\\s*([A-Za-z0-9][A-Za-z0-9/-]{3,})", RegexOption.IGNORE_CASE)
+    // "Invoice No: X", "Invoice Number : X", "Invoice Number # X", "INVOICE # : X". The value must contain a digit, so "Invoice Date" is not read as one.
+    private val invoiceNumber = Regex("invoice\\s*(?:no|number)?\\.?\\s*#?\\s*:?\\s*(?=[A-Za-z0-9/-]*\\d)([A-Za-z0-9][A-Za-z0-9/-]{3,})", RegexOption.IGNORE_CASE)
     private val orderId = Regex("order\\s*(?:id|no|number|#)\\.?\\s*:?\\s*([A-Za-z0-9][A-Za-z0-9-]{3,})", RegexOption.IGNORE_CASE)
     private val dateLabel = Regex(
-        "(?:date of invoice|invoice date|order date|date)\\s*:?\\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}[-/ ][0-9A-Za-z]{2,9}[-/ ][0-9]{4})",
+        "(?:date of invoice|invoice date|order date|date)\\s*:?\\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}[-/. ][0-9A-Za-z]{1,9}[-/. ][0-9]{4})",
         RegexOption.IGNORE_CASE,
     )
-    private val anyDate = Regex("\\b([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}[-/][0-9]{1,2}[-/][0-9]{4})\\b")
+    private val anyDate = Regex("\\b([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4})\\b")
 
-    private val dateFormats = listOf("yyyy-MM-dd", "d-M-yyyy", "d/M/yyyy", "d MMM yyyy", "d-MMM-yyyy", "d MMMM yyyy")
+    private val dateFormats = listOf("yyyy-MM-dd", "d-M-yyyy", "d/M/yyyy", "d.M.yyyy", "d MMM yyyy", "d-MMM-yyyy", "d MMMM yyyy")
         .map { DateTimeFormatter.ofPattern(it, Locale.ENGLISH) }
 
-    private val invoiceHeading = Regex("^tax invoice$", RegexOption.IGNORE_CASE)
+    /** "Tax Invoice", Amazon's "Tax Invoice/Bill of Supply/Cash Memo", Flipkart's "Tax Invoice Order Id: ..." and Nykaa's "RETAIL / TAX INVOICE". */
+    private val invoiceHeading = Regex("^(?:retail\\s*/\\s*)?tax invoice\\b", RegexOption.IGNORE_CASE)
     private val wholeAmount = Regex("^$AMOUNT$")
     private val upc = Regex("^\\d{6,14}$")
     private val feeRow = Regex("^-\\s+-\\s+(.+?)\\s+-\\s+-\\s+-\\s+(.+)$")
@@ -80,11 +91,10 @@ object InvoiceParser {
     private const val TABLE_NUMBER_COLUMNS = 11
     private const val MIN_TABLE_NUMBER_COLUMNS = 8
 
-    private data class Section(val items: List<InvoiceItem>, val fees: List<InvoiceFee>, val stated: Money?)
-
     fun parse(text: String): ParsedInvoice {
         val lines = text.lines().map { it.replace('\u00A0', ' ').trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }
-        val sections = splitInvoices(lines).map(::parseSection)
+        val merchant = InvoiceMerchant.detect(text)
+        val sections = splitInvoices(lines).map { parseSection(it, merchant) }
         val items = sections.flatMap { it.items }
         // The same fee on several invoices of one order (for example "Delivery and other charges") becomes one line.
         val fees = sections.flatMap { it.fees }
@@ -96,7 +106,7 @@ object InvoiceParser {
             else -> null
         }
         return ParsedInvoice(
-            merchant = InvoiceMerchant.detect(text),
+            merchant = merchant,
             invoiceNumber = invoiceNumber.find(text)?.groupValues?.get(1),
             orderId = orderId.find(text)?.groupValues?.get(1),
             date = readDate(text),
@@ -109,7 +119,7 @@ object InvoiceParser {
 
     /** A merged PDF repeats the "Tax Invoice" heading for each seller's invoice. */
     private fun splitInvoices(lines: List<String>): List<List<String>> {
-        val starts = lines.indices.filter { invoiceHeading.matches(lines[it]) }
+        val starts = lines.indices.filter { invoiceHeading.containsMatchIn(lines[it]) }
         if (starts.size < 2) return listOf(lines)
         return starts.mapIndexed { i, start ->
             val from = if (i == 0) 0 else start
@@ -118,18 +128,33 @@ object InvoiceParser {
         }
     }
 
-    private fun parseSection(lines: List<String>): Section =
-        readTable(lines) ?: run {
-            val (fees, stated) = readFeesAndTotal(lines)
-            Section(readItems(lines), fees, stated)
+    /**
+     * Each merchant's own layout first, then the others, so an invoice from a seller template we have not seen
+     * still has a chance. A reader that finds nothing returns null or an empty section.
+     */
+    private fun parseSection(lines: List<String>, merchant: InvoiceMerchant): InvoiceSection {
+        val quickCommerce = { readTable(lines) ?: readFeesAndTotal(lines).let { (fees, stated) -> InvoiceSection(readItems(lines), fees, stated) } }
+        val readers: List<() -> InvoiceSection?> = when (merchant) {
+            InvoiceMerchant.AMAZON -> listOf({ AmazonInvoice.read(lines) }, { ColumnInvoice.read(lines) }, quickCommerce)
+            InvoiceMerchant.FLIPKART, InvoiceMerchant.NYKAA, InvoiceMerchant.MYNTRA ->
+                listOf({ ColumnInvoice.read(lines) }, { AmazonInvoice.read(lines) }, quickCommerce)
+            else -> listOf(quickCommerce, { AmazonInvoice.read(lines) }, { ColumnInvoice.read(lines) })
         }
+        var fallback: InvoiceSection? = null
+        for (read in readers) {
+            val section = read() ?: continue
+            if (section.items.isNotEmpty() || section.fees.isNotEmpty()) return section
+            if (fallback == null || (fallback.stated == null && section.stated != null)) fallback = section
+        }
+        return fallback ?: InvoiceSection(emptyList(), emptyList(), null)
+    }
 
     /**
      * Blinkit-style rows: `serial UPC description MRP discount qty taxable cgst% cgst sgst% sgst cess% cess total`.
      * The UPC and description wrap onto the next lines, fee rows start with "- -", and a `Total` row ends the table.
      * Returns null when the section has no such rows, so the other layout is tried.
      */
-    private fun readTable(lines: List<String>): Section? {
+    private fun readTable(lines: List<String>): InvoiceSection? {
         val items = mutableListOf<InvoiceItem>()
         val fees = mutableListOf<InvoiceFee>()
         var stated: Money? = null
@@ -168,7 +193,7 @@ object InvoiceParser {
         }
         flush()
         if (!sawRow) return null
-        return Section(items, fees, stated)
+        return InvoiceSection(items, fees, stated)
     }
 
     /** Description and final amount of a table row, or null when [tokens] is not one. */

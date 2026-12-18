@@ -14,6 +14,8 @@ Prerequisite: the expense-entry spec is complete. Real invoices stay outside the
 - [x] 10. Blinkit layout and merged invoices, from a real Blinkit PDF (anonymized fixture in `BlinkitInvoiceTest`). Duplicate key by order ID. _Requirements: 2.7, 2.8, 2.9, 6.5_
 - [ ] 11. Check a real Swiggy Instamart PDF on the phone and add its anonymized text as a fixture. _Requirements: 2.3, 2.7_
 - [ ] 12. Zepto layout, once a sample is available. _Requirements: 2.2, 2.7_
+- [x] 13. Amazon, Flipkart, Nykaa and Myntra layouts (`MarketplaceParsers.kt`), store default categories, and keywords for clothing, beauty, electronics and furniture. Checked against 5 public Amazon and Flipkart PDFs and the user's Nykaa invoice; tests use made-up fixtures in `MarketplaceInvoiceTest`. _Requirements: 2.2, 2.9, 2.11 to 2.14_
+- [ ] 14. Check a real Myntra PDF and a real Nykaa PDF on the phone and adjust the readers if needed. _Requirements: 2.11_
 
 Developer tool: `InvoiceDumpTool` (unit test source) writes the extracted text of every PDF in the folder named by `INVOICE_DUMP_DIR`. It is skipped unless that variable is set. Use it only on a private folder outside the repository.
 
