@@ -30,6 +30,10 @@ class DashboardTextTest {
         )
     }
 
+    @Test fun `not enough history in words`() {
+        assertEquals("Not enough earlier data yet to compare with the 12 months before.", notEnoughHistoryText("the 12 months before"))
+    }
+
     @Test fun `bar labels shorten on a crowded chart`() {
         val jan = java.time.YearMonth.of(2026, 1)
         assertEquals("Jan", barLabel(jan, 9))

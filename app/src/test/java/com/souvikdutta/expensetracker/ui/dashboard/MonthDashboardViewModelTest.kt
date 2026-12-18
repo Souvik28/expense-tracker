@@ -178,7 +178,7 @@ class MonthDashboardViewModelTest {
     }
 
     @Test fun `3 months covers the selected month and the two before it, and compares with the 3 before that`() {
-        spend(1_000, day(1, 10)) // previous period (Nov to Jan)
+        spend(1_000, day2(2025, 11, 10)) // previous period (Nov to Jan), so tracking covers it
         spend(2_000, day(2, 10))
         spend(3_000, day(3, 10))
         spend(4_000, day(4, 10))
@@ -270,6 +270,18 @@ class MonthDashboardViewModelTest {
         assertEquals(TrendDirection.RISING, s.trend!!.direction)
         assertEquals(12, s.trend!!.months)
         assertEquals(Money.rupees(100), s.trend!!.perMonth)
+    }
+
+    @Test fun `no comparison when tracking started part way through the earlier period`() {
+        // Clock: 20 May 2026. Tracking began in April; the 3 months before Mar to May are Dec to Feb, with no data.
+        spend(1_000, day(2, 10))
+        spend(2_000, day(4, 10))
+        val vm = viewModel()
+        vm.setPeriod(DashboardPeriod.THREE_MONTHS)
+        val s = vm.await { it.period == DashboardPeriod.THREE_MONTHS && it.report?.spent?.isPositive == true }
+        assertEquals(Comparison.NoBaseline, s.comparison)
+        assertTrue(s.notEnoughHistory)
+        assertTrue(s.topCategories.all { it.change == Comparison.NoBaseline })
     }
 
     @Test fun `a deleted expense is not counted`() {

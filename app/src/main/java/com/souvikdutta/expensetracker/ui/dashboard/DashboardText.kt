@@ -17,6 +17,9 @@ internal fun comparisonText(change: Comparison, period: String = "last month"): 
     is Comparison.Down -> "${change.amount.format(showPaise = false)} less than $period (${change.percent}% down)"
 }
 
+/** Shown instead of a comparison when tracking started part way through the earlier period. */
+internal fun notEnoughHistoryText(period: String): String = "Not enough earlier data yet to compare with $period."
+
 /** The trend in words (trends requirement 3). */
 internal fun trendText(trend: Trend?): String = when {
     trend == null -> "Add expenses for at least 3 months to see your trend."

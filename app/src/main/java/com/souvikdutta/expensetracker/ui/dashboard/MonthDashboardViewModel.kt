@@ -77,6 +77,11 @@ data class MonthDashboardUiState(
     val previousSpent: Money = Money.ZERO,
     /** True when [previousSpent] covers only the same days of the previous period. */
     val comparedSoFar: Boolean = false,
+    /**
+     * True when tracking started part way through the previous period, so comparing with it would mislead
+     * (for example 1 month of data against 12). No comparison is shown then.
+     */
+    val notEnoughHistory: Boolean = false,
     val comparison: Comparison = Comparison.NoBaseline,
     val donutMode: DonutMode = DonutMode.GROUPS,
     /** At most [MonthDashboardViewModel.MAX_SLICES], the rest merged into Others. */
@@ -125,6 +130,7 @@ class MonthDashboardViewModel @Inject constructor(
         val previous: PeriodReport,
         val months: Map<YearMonth, PeriodReport>,
         val comparedSoFar: Boolean,
+        val hasHistory: Boolean,
     )
 
     private fun span(last: YearMonth, months: Int) =
@@ -156,6 +162,8 @@ class MonthDashboardViewModel @Inject constructor(
                 current = build(range, withIncome = true),
                 previous = build(compareTo, withIncome = false),
                 comparedSoFar = running,
+                // Tracking must reach back into the first month of the earlier period.
+                hasHistory = m.minusMonths(2L * p.months - 1).toRange(zone).to.let { end -> list.any { it.occurredAt.isBefore(end) } },
                 months = (0..trendMonths(p)).associate { back -> m.minusMonths(back.toLong()).let { it to monthReport(it, list, cats, groups) } },
             )
         }
@@ -168,7 +176,7 @@ class MonthDashboardViewModel @Inject constructor(
         val source = if (mode == DonutMode.GROUPS) current.byGroup else current.byCategory
         val top = current.byCategory.filter { it.amount.isPositive }.take(TOP_COUNT).map { slice ->
             val before = previous.byCategory.firstOrNull { it.id == slice.id }?.amount ?: Money.ZERO
-            TopCategory(slice, ReportEngine.comparison(slice.amount, before))
+            TopCategory(slice, if (hasHistory) ReportEngine.comparison(slice.amount, before) else Comparison.NoBaseline)
         }
 
         val isCurrent = month == currentMonth
@@ -205,7 +213,8 @@ class MonthDashboardViewModel @Inject constructor(
             report = current,
             previousSpent = previous.spent,
             comparedSoFar = comparedSoFar,
-            comparison = ReportEngine.comparison(current.spent, previous.spent),
+            comparison = if (hasHistory) ReportEngine.comparison(current.spent, previous.spent) else Comparison.NoBaseline,
+            notEnoughHistory = !hasHistory && previous.spent.isPositive,
             donutMode = mode,
             donutSlices = ReportEngine.topWithOthers(source, MAX_SLICES, current.spent),
             topCategories = top,
