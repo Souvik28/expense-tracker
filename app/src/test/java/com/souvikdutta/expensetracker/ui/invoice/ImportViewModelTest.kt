@@ -87,6 +87,7 @@ class ImportViewModelTest {
             saveImport = SaveInvoiceImport(SaveExpense(ValidateExpense(clock), expenses, merchants, categories, methods, clock), invoices, clock),
             defaults = GetEntryDefaults(merchants, methods),
             inbox = inbox,
+            methods = methods,
             categories = categories,
         )
     }

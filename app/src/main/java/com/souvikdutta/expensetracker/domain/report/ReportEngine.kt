@@ -1,6 +1,7 @@
 package com.souvikdutta.expensetracker.domain.report
 
 import com.souvikdutta.expensetracker.data.db.CategoryKind
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.domain.model.Category
 import com.souvikdutta.expensetracker.domain.model.CategoryGroup
 import com.souvikdutta.expensetracker.domain.model.Expense
@@ -24,6 +25,9 @@ fun YearMonth.toRange(zone: ZoneId) =
 /** One slice of a breakdown. [id] is null for merged ("Others") and for "No merchant". */
 data class Slice(val id: Long?, val label: String, val amount: Money, val percent: Int)
 
+/** Spending on one payment method. [id] and [type] are null for expenses saved without one. */
+data class PaymentSlice(val id: Long?, val label: String, val type: PaymentMethodType?, val amount: Money, val percent: Int)
+
 data class DayAmount(val date: LocalDate, val amount: Money)
 
 data class PeriodReport(
@@ -42,7 +46,11 @@ data class PeriodReport(
     /** One entry for every day of the range. */
     val daily: List<DayAmount>,
     val expenseCount: Int,
+    /** Spending by how it was paid (each card, UPI, cash), largest first. Adds up to [spent]. */
+    val byPayment: List<PaymentSlice> = emptyList(),
 ) {
+    /** Everything paid with credit cards. */
+    val creditCardSpent: Money get() = byPayment.filter { it.type == PaymentMethodType.CREDIT_CARD }.fold(Money.ZERO) { a, s -> a + s.amount }
     val left: Money get() = income - spent
 
     /** Named merchants only, largest first. */
@@ -68,6 +76,7 @@ object ReportEngine {
 
     const val OTHERS = "Others"
     const val NO_MERCHANT = "No merchant"
+    const val NO_PAYMENT_METHOD = "Not specified"
 
     fun build(
         range: DateRange,
@@ -85,6 +94,7 @@ object ReportEngine {
         val byGroup = HashMap<Long, Money>()
         val byMerchant = HashMap<Long?, Money>()
         val byDay = HashMap<LocalDate, Money>()
+        val byPayment = HashMap<Long?, Money>()
         var spent = Money.ZERO
         var invested = Money.ZERO
         var need = Money.ZERO
@@ -103,6 +113,7 @@ object ReportEngine {
                 byCategory.merge(line.categoryId, line.amount, Money::plus)
                 byGroup.merge(category?.groupId ?: UNKNOWN_GROUP, line.amount, Money::plus)
                 byMerchant.merge(expense.merchant?.id, line.amount, Money::plus)
+                byPayment.merge(expense.paymentMethod?.id, line.amount, Money::plus)
                 byDay.merge(date, line.amount, Money::plus)
             }
         }
@@ -122,6 +133,10 @@ object ReportEngine {
             want = want,
             daily = daysOf(range, zone).map { DayAmount(it, byDay[it] ?: Money.ZERO) },
             expenseCount = inRange.size,
+            byPayment = byPayment.filterValues { !it.isZero }.map { (id, amount) ->
+                val method = inRange.firstNotNullOfOrNull { e -> e.paymentMethod?.takeIf { it.id == id } }
+                PaymentSlice(id, method?.let { it.name + (it.last4?.let { d -> " ••$d" } ?: "") } ?: NO_PAYMENT_METHOD, method?.type, amount, percent(amount, spent))
+            }.sortedWith(compareByDescending<PaymentSlice> { it.amount }.thenBy { it.label }),
         )
     }
 

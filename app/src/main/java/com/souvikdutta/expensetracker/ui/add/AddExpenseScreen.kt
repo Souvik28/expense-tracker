@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.domain.money.AmountInput
 import com.souvikdutta.expensetracker.domain.money.Money
 import com.souvikdutta.expensetracker.ui.TestTags
@@ -273,15 +274,48 @@ private fun AmountHero(state: AddExpenseUiState, onClick: () -> Unit) {
 @Composable
 private fun PaymentChip(state: AddExpenseUiState, vm: AddExpenseViewModel) {
     var open by remember { mutableStateOf(false) }
+    var addingCard by remember { mutableStateOf(false) }
     val current = state.paymentMethods.firstOrNull { it.id == state.paymentMethodId }
     androidx.compose.foundation.layout.Box {
-        AssistChip(onClick = { open = true }, label = { Text(current?.name ?: "Payment method") })
+        AssistChip(onClick = { open = true }, label = { Text(current?.let { it.name + (it.last4?.let { d -> " ••$d" } ?: "") } ?: "Payment method") })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             state.paymentMethods.forEach { m ->
                 DropdownMenuItem(text = { Text(m.name + (m.last4?.let { " ••$it" } ?: "")) }, onClick = { vm.onPaymentMethod(m.id); open = false })
             }
+            DropdownMenuItem(text = { Text("Add a card…") }, onClick = { open = false; addingCard = true })
         }
     }
+    if (addingCard) AddCardDialog(onDismiss = { addingCard = false }, onSave = { name, last4, type -> vm.onAddCard(name, last4, type); addingCard = false })
+}
+
+@Composable
+private fun AddCardDialog(onDismiss: () -> Unit, onSave: (String, String, PaymentMethodType) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var last4 by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf(PaymentMethodType.CREDIT_CARD) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add a card") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(PaymentMethodType.CREDIT_CARD to "Credit card", PaymentMethodType.DEBIT_CARD to "Debit card").forEach { (t, label) ->
+                        androidx.compose.material3.FilterChip(selected = type == t, onClick = { type = t }, label = { Text(label) })
+                    }
+                }
+                OutlinedTextField(value = name, onValueChange = { name = it.take(30) }, label = { Text("Card name, for example HDFC Regalia") }, singleLine = true)
+                OutlinedTextField(
+                    value = last4,
+                    onValueChange = { last4 = it.filter(Char::isDigit).take(4) },
+                    label = { Text("Last 4 digits (optional)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(name, last4, type) }, enabled = name.isNotBlank()) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 

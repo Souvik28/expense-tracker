@@ -33,6 +33,7 @@ READ YOUR INVOICES
 • Share or pick an invoice PDF and the app reads each item, puts it in a category and shows it to you before anything is saved.
 • Works with tax invoices from many Indian online stores and quick-commerce apps, including Amazon, Flipkart, Myntra, Nykaa, Blinkit and Swiggy Instamart.
 • Corrections are remembered, and the same invoice is never added twice.
+• Picks up the payment method printed on the invoice, such as a credit card.
 
 INCOME AND WHAT IS LEFT
 • Record salary, freelance work, interest, rent received, refunds and gifts.
@@ -43,6 +44,7 @@ DASHBOARD, TRENDS AND FORECAST
 • View one month, 3 months, 6 months or a full year.
 • Donut chart by group or category, needs versus wants, spending by day, top categories and top merchants.
 • Compare with the period before, like for like.
+• See what you paid by UPI, cash, debit card and each credit card.
 • See whether spending is rising, falling or steady, where this month is heading, and a forecast for the next 3 months. Estimates come from your own entries, worked out on your phone. They are not financial advice.
 
 PRIVATE BY DESIGN

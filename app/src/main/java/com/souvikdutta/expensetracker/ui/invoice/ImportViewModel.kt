@@ -14,6 +14,7 @@ import com.souvikdutta.expensetracker.domain.category.CategorySearch
 import com.souvikdutta.expensetracker.domain.invoice.ImportDraft
 import com.souvikdutta.expensetracker.domain.model.Category
 import com.souvikdutta.expensetracker.domain.repository.CategoryRepository
+import com.souvikdutta.expensetracker.domain.repository.PaymentMethodRepository
 import com.souvikdutta.expensetracker.domain.usecase.GetEntryDefaults
 import com.souvikdutta.expensetracker.domain.usecase.PrepareInvoiceImport
 import com.souvikdutta.expensetracker.domain.usecase.PrepareResult
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -96,6 +98,7 @@ class ImportViewModel @Inject constructor(
     private val saveImport: SaveInvoiceImport,
     private val defaults: GetEntryDefaults,
     private val inbox: SharedInvoiceInbox,
+    private val methods: PaymentMethodRepository,
     categories: CategoryRepository,
 ) : ViewModel() {
 
@@ -185,7 +188,10 @@ class ImportViewModel @Inject constructor(
         if (!review.draft.canSave || _state.value.busy) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            val method = defaults().paymentMethodId
+            // The invoice names how it was paid (for example a credit card): use that method when one exists.
+            val method = review.draft.paymentType
+                ?.let { type -> methods.observeActive().first().firstOrNull { it.type == type }?.id }
+                ?: defaults().paymentMethodId
             when (val result = saveImport(review.draft, review.fileKey, method)) {
                 is SaveResult.Saved -> {
                     // Requirement 5.3: a folder invoice is removed once it is saved.

@@ -1,5 +1,6 @@
 package com.souvikdutta.expensetracker.domain.invoice
 
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.domain.money.Money
 import java.time.Clock
 import java.time.Instant
@@ -34,6 +35,8 @@ data class ImportDraft(
     val zoneId: ZoneId,
     val lines: List<ImportLine>,
     val total: Money,
+    /** How the invoice says it was paid. The matching payment method is chosen on save. Null when it does not say. */
+    val paymentType: PaymentMethodType? = null,
 ) {
     val linesSum: Money get() = lines.fold(Money.ZERO) { a, l -> a + l.amount }
 
@@ -120,6 +123,7 @@ object BuildImportDraft {
             zoneId = zone,
             lines = lines,
             total = total,
+            paymentType = invoice.paymentType,
         )
     }
 

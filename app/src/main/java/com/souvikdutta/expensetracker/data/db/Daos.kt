@@ -55,6 +55,7 @@ interface PaymentMethodDao {
     @Insert suspend fun insert(method: PaymentMethodEntity): Long
     @Update suspend fun update(method: PaymentMethodEntity)
     @Query("SELECT COUNT(*) FROM payment_methods") suspend fun count(): Int
+    @Query("SELECT COUNT(*) FROM payment_methods WHERE type = :type") suspend fun countOfType(type: PaymentMethodType): Int
     @Query("SELECT * FROM payment_methods WHERE id = :id") suspend fun get(id: Long): PaymentMethodEntity?
     @Query("SELECT * FROM payment_methods WHERE archived = 0 ORDER BY lastUsedAt DESC, name")
     fun observeActive(): Flow<List<PaymentMethodEntity>>

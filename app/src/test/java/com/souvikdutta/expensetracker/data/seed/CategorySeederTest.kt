@@ -37,7 +37,7 @@ class CategorySeederTest {
         assertEquals(expectedCategories, categories.size)
         assertEquals(DefaultCategories.groups.size, db.categoryDao().observeGroups().first().size)
         DefaultCategories.mixedMerchants.forEach { assertTrue(db.merchantDao().findByName(it)!!.isMixed) }
-        assertEquals(2, db.paymentMethodDao().count())
+        assertEquals(4, db.paymentMethodDao().count())
     }
 
     @Test fun `running twice does not duplicate anything`() = runTest {
@@ -45,7 +45,7 @@ class CategorySeederTest {
         CategorySeeder(db).seedIfNeeded()
         assertEquals(DefaultCategories.groups.sumOf { it.categories.size }, db.categoryDao().categoryCount())
         assertEquals(DefaultCategories.mixedMerchants.size, db.merchantDao().observeAll().first().size)
-        assertEquals(2, db.paymentMethodDao().count())
+        assertEquals(4, db.paymentMethodDao().count())
     }
 
     @Test fun `contains the categories the user asked for with sensible need or want marks`() = runTest {

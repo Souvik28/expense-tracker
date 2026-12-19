@@ -32,9 +32,16 @@ class CategorySeeder @Inject constructor(private val db: AppDatabase) {
                 if (merchants.findByName(name) == null) merchants.insert(MerchantEntity(name = name, isMixed = true))
             }
             val methods = db.paymentMethodDao()
+            // Each default is added once, by type, so an upgrade adds the cards without touching existing methods.
             if (methods.count() == 0) {
                 methods.insert(PaymentMethodEntity(name = "UPI", type = PaymentMethodType.UPI))
                 methods.insert(PaymentMethodEntity(name = "Cash", type = PaymentMethodType.CASH))
+            }
+            if (methods.countOfType(PaymentMethodType.CREDIT_CARD) == 0) {
+                methods.insert(PaymentMethodEntity(name = "Credit card", type = PaymentMethodType.CREDIT_CARD))
+            }
+            if (methods.countOfType(PaymentMethodType.DEBIT_CARD) == 0) {
+                methods.insert(PaymentMethodEntity(name = "Debit card", type = PaymentMethodType.DEBIT_CARD))
             }
         }
     }

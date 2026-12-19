@@ -12,6 +12,7 @@ import com.souvikdutta.expensetracker.domain.model.Category
 import com.souvikdutta.expensetracker.domain.model.CategoryGroup
 import com.souvikdutta.expensetracker.domain.model.ExpenseDraft
 import com.souvikdutta.expensetracker.domain.model.Merchant
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.domain.model.PaymentMethod
 import com.souvikdutta.expensetracker.domain.model.Tag
 import com.souvikdutta.expensetracker.domain.money.AmountInput
@@ -243,6 +244,14 @@ class AddExpenseViewModel @Inject constructor(
     }
 
     fun onPaymentMethod(id: Long?) = _state.update { it.copy(paymentMethodId = id) }
+
+    /** Saves a card the user names (for example "HDFC Regalia", last 4 digits 1234) and selects it for this expense. */
+    fun onAddCard(name: String, last4: String, type: PaymentMethodType) {
+        val clean = name.trim().take(30)
+        val digits = last4.filter(Char::isDigit).takeLast(4).takeIf { it.length == 4 }
+        if (clean.isEmpty() || type !in listOf(PaymentMethodType.CREDIT_CARD, PaymentMethodType.DEBIT_CARD)) return
+        viewModelScope.launch { onPaymentMethod(paymentMethods.add(clean, type, digits)) }
+    }
     fun onNote(text: String) = _state.update { it.copy(note = text.take(200)) }
     fun onDateTime(at: Instant) = _state.update { it.copy(occurredAt = at, askFutureConfirmation = false) }
 

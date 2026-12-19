@@ -2,11 +2,13 @@ package com.souvikdutta.expensetracker.domain.report
 
 import com.souvikdutta.expensetracker.data.db.CategoryKind
 import com.souvikdutta.expensetracker.data.db.IncomeSource
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.domain.model.Category
 import com.souvikdutta.expensetracker.domain.model.CategoryGroup
 import com.souvikdutta.expensetracker.domain.model.Expense
 import com.souvikdutta.expensetracker.domain.model.Income
 import com.souvikdutta.expensetracker.domain.model.Merchant
+import com.souvikdutta.expensetracker.domain.model.PaymentMethod
 import com.souvikdutta.expensetracker.domain.money.Money
 import com.souvikdutta.expensetracker.domain.split.SplitLine
 import org.junit.Assert.assertEquals
@@ -212,5 +214,23 @@ class ReportEngineTest {
 
     private companion object {
         const val NO_MERCHANT_LABEL = ReportEngine.NO_MERCHANT
+    }
+
+    @Test fun `spending is grouped by payment method and credit card spending is totalled`() {
+        val hdfc = PaymentMethod(1, "HDFC Regalia", PaymentMethodType.CREDIT_CARD, "1234")
+        val upi = PaymentMethod(2, "UPI", PaymentMethodType.UPI)
+        fun paid(by: PaymentMethod?, day: Int, rupees: Long, category: Category = groceries) =
+            expense(at(day), null, category to rupees).copy(paymentMethod = by)
+        val report = ReportEngine.build(
+            range, ist,
+            listOf(paid(hdfc, 2, 9249), paid(hdfc, 3, 751), paid(upi, 4, 500), paid(null, 5, 100), paid(hdfc, 6, 5000, sip)),
+            emptyList(), categories, groups,
+        )
+        assertEquals(
+            listOf("HDFC Regalia ••1234" to Money.rupees(10000), "UPI" to Money.rupees(500), "Not specified" to Money.rupees(100)),
+            report.byPayment.map { it.label to it.amount },
+        )
+        assertEquals(Money.rupees(10000), report.creditCardSpent)
+        assertEquals(report.spent, report.byPayment.fold(Money.ZERO) { a, s -> a + s.amount })
     }
 }

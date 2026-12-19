@@ -4,6 +4,7 @@ package com.souvikdutta.expensetracker.ui
 object TestTags {
     const val ADD_EXPENSE_FAB = "add_expense_fab"
     const val SAVE_BUTTON = "save_button"
+    const val PAYMENT_CARD = "payment_card"
     const val CATEGORY_MORE = "category_more"
     const val CATEGORY_SEARCH = "category_search"
     const val SPLIT_SWITCH = "split_switch"

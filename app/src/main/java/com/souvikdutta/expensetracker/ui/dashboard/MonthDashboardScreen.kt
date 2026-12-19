@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.souvikdutta.expensetracker.domain.money.Money
 import com.souvikdutta.expensetracker.domain.report.Comparison
 import com.souvikdutta.expensetracker.domain.report.TrendDirection
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.domain.report.PeriodReport
 import com.souvikdutta.expensetracker.domain.report.ReportEngine
 import com.souvikdutta.expensetracker.domain.report.Slice
@@ -72,6 +73,7 @@ fun MonthDashboardScreen(onBack: () -> Unit, viewModel: MonthDashboardViewModel 
                     if (state.period == DashboardPeriod.MONTH) item { Reveal(4) { DailyCard(report) } }
                     if (state.topCategories.isNotEmpty()) item { Reveal(4) { TopCategoriesCard(state) } }
                     if (state.topMerchants.isNotEmpty()) item { Reveal(5) { TopMerchantsCard(state.topMerchants) } }
+                    if (report.byPayment.isNotEmpty()) item { Reveal(5) { PaymentCard(report) } }
                 }
             }
         }
@@ -293,6 +295,37 @@ private fun TopCategoriesCard(state: MonthDashboardUiState) {
                     Text(top.slice.amount.format(showPaise = false), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
                 }
                 if (!state.notEnoughHistory) Text(comparisonText(top.change, state.comparisonLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaymentCard(report: PeriodReport) {
+    AppCard(modifier = Modifier.fillMaxWidth().testTag(TestTags.PAYMENT_CARD)) {
+        Text("Paid with", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        if (report.creditCardSpent.isPositive) {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("On credit cards, to pay later", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(report.creditCardSpent.format(showPaise = false), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        report.byPayment.forEach { p ->
+            val kind = when (p.type) {
+                PaymentMethodType.CREDIT_CARD -> "Credit card"
+                PaymentMethodType.DEBIT_CARD -> "Debit card"
+                else -> null
+            }
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(p.label, style = MaterialTheme.typography.bodyLarge)
+                    // A custom card name may not say what kind of card it is, so the type is written out.
+                    if (kind != null && !p.label.contains(kind, ignoreCase = true)) {
+                        Text(kind, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Text("${p.percent}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(p.amount.format(showPaise = false), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
             }
         }
     }
