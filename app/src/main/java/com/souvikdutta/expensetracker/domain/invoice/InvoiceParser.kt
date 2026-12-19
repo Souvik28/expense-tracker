@@ -1,5 +1,6 @@
 package com.souvikdutta.expensetracker.domain.invoice
 
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.domain.money.Money
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -44,6 +45,8 @@ data class ParsedInvoice(
     val statedTotal: Money?,
     /** How many invoices the file held. Blinkit merges one order's invoices from several sellers into one PDF. */
     val invoiceCount: Int = 1,
+    /** How the invoice says it was paid (card, UPI, cash), or null when it does not say or only names a promotion. */
+    val paymentType: PaymentMethodType? = null,
 ) {
     val computedTotal: Money get() = (items.map { it.amount } + fees.map { it.amount }).fold(Money.ZERO, Money::plus)
 }
@@ -114,8 +117,24 @@ object InvoiceParser {
             fees = fees,
             statedTotal = stated,
             invoiceCount = sections.size,
+            paymentType = readPaymentType(text),
         )
     }
+
+    private val paymentLabel = Regex("mode\\s+of\\s+payment\\s*:?\\s*([^\\n]*\\n?[^\\n]*)", RegexOption.IGNORE_CASE)
+
+    /** The first "Mode of Payment" that names a card, UPI or cash. Promotions and gift balances are skipped. */
+    internal fun readPaymentType(text: String): PaymentMethodType? =
+        paymentLabel.findAll(text).firstNotNullOfOrNull { m ->
+            val s = m.groupValues[1].lowercase().replace(Regex("\\s+"), " ").take(24)
+            when {
+                s.startsWith("credit card") -> PaymentMethodType.CREDIT_CARD
+                s.startsWith("debit card") -> PaymentMethodType.DEBIT_CARD
+                s.startsWith("upi") -> PaymentMethodType.UPI
+                s.startsWith("cash") || s.startsWith("pay on delivery") -> PaymentMethodType.CASH
+                else -> null
+            }
+        }
 
     /** A merged PDF repeats the "Tax Invoice" heading for each seller's invoice. */
     private fun splitInvoices(lines: List<String>): List<List<String>> {
@@ -146,7 +165,27 @@ object InvoiceParser {
             if (section.items.isNotEmpty() || section.fees.isNotEmpty()) return section
             if (fallback == null || (fallback.stated == null && section.stated != null)) fallback = section
         }
-        return fallback ?: InvoiceSection(emptyList(), emptyList(), null)
+        // Nothing readable: at least offer the total printed on the invoice, as one line to review.
+        val found = fallback ?: InvoiceSection(emptyList(), emptyList(), null)
+        return if (found.stated == null) found.copy(stated = printedTotal(lines)) else found
+    }
+
+    private val invoiceValue = Regex("invoice value\\s*:?\\s*(?:₹|Rs\\.?)?\\s*($AMOUNT)?\\s*$", RegexOption.IGNORE_CASE)
+    private val totalLine = Regex("^total\\s*(?:amount)?\\s*:", RegexOption.IGNORE_CASE)
+
+    /** "Invoice Value: 9,249.00" (the amount may be on the next line) or the last amount of a "TOTAL:" row. */
+    private fun printedTotal(lines: List<String>): Money? {
+        lines.forEachIndexed { i, line ->
+            val iv = invoiceValue.find(line)
+            if (iv != null) {
+                val same = iv.groupValues[1].takeIf { it.isNotEmpty() }
+                val next = lines.getOrNull(i + 1)?.let { onlyAmount.find(it)?.groupValues?.get(1) }
+                (same ?: next)?.let(Money::parse)?.takeIf { it.isPositive }?.let { return it }
+            }
+        }
+        return lines.firstNotNullOfOrNull { line ->
+            if (totalLine.containsMatchIn(line)) amountToken.findAll(line).lastOrNull()?.value?.let(Money::parse)?.takeIf { it.isPositive } else null
+        }
     }
 
     /**

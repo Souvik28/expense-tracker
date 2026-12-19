@@ -79,7 +79,8 @@ internal object AmazonInvoice {
     private val moneyToken = Regex(M)
 
     fun read(lines: List<String>): InvoiceSection? {
-        val header = lines.indexOfFirst { it.contains("unit price", ignoreCase = true) }
+        // PDF text sometimes runs the words together: "UnitPrice Qty NetAmount".
+        val header = lines.indexOfFirst { Regex("unit\\s*price", RegexOption.IGNORE_CASE).containsMatchIn(it) }
         if (header < 0) return null
         val blocks = mutableListOf<MutableList<String>>()
         var expected = 1

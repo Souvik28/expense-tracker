@@ -92,6 +92,9 @@ object ItemKeywords {
             "smartwatch", "smart watch", "television", "smart tv", "led tv", "monitor", "router", "speaker", "soundbar",
             "bluetooth", "ssd", "hard disk", "pendrive", "pen drive", "memory card", "printer", "camera", "tws",
             "neckband", "redmi", "oneplus", "realme", "iqoo", "poco",
+            "air fryer", "airfryer", "mixer grinder", "microwave oven", "refrigerator", "washing machine", "air conditioner",
+            "water purifier", "vacuum cleaner", "electric kettle", "induction cooktop", "hair dryer", "trimmer", "geyser",
+            "room heater",
         ),
         "Clothing and footwear" to listOf(
             "shirt", "t-shirt", "tshirt", "t shirt", "polo", "jeans", "trousers", "chinos", "joggers", "track pants",

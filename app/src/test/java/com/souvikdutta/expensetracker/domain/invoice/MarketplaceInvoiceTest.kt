@@ -1,5 +1,6 @@
 package com.souvikdutta.expensetracker.domain.invoice
 
+import com.souvikdutta.expensetracker.data.db.PaymentMethodType
 import com.souvikdutta.expensetracker.data.seed.DefaultCategories
 import com.souvikdutta.expensetracker.domain.money.Money
 import org.junit.Assert.assertEquals
@@ -80,6 +81,83 @@ class MarketplaceInvoiceTest {
         assertEquals(money("199"), inv.statedTotal)
     }
 
+    // Layout of a real Amazon invoice with the column headings run together ("UnitPrice", "NetAmount") and two payments.
+    private val amazonRunTogether = """
+        Tax Invoice/Bill of Supply/Cash Memo
+        (Original for Recipient)
+        Please note that this invoice is not a demand for payment
+        Page 1 of 1
+        For SAMPLE RETAIL PRIVATE LIMITED:
+        Authorized Signatory
+        Order Number: 407-0000000-1111111 Invoice Number : TSTQ-111111
+        Order Date: 29.11.2026 Invoice Details : KA-TSTQ-1-2627
+        Invoice Date : 29.11.2026
+        Sl.
+        No Description UnitPrice Qty NetAmount
+        Tax
+        Rate
+        Tax
+        Type
+        Tax
+        Amount
+        Total
+        Amount
+        1 SAMPLE Air Fryer AF100/00, touch panel, 6.2L, Extra Large,
+        100% Food Safe | with touch panel, uses up to 90% less fat,
+        1700W, with Rapid Air Technology (Black),Cooking window |
+        B0TESTASIN ( B0TESTASIN )
+        HSN:85166000
+        ₹7,838.14 1 ₹7,838.14 9% CGST ₹705.43 ₹9,249.00
+        9% SGST ₹705.43
+        TOTAL: ₹1,410.86 ₹9,249.00
+        Amount in Words:
+        Nine Thousand Two Hundred Forty-nine only
+        Whether tax is payable under reverse charge - No
+        Payment Transaction ID:
+        1112kLWekbnCoRJXmLE4OgKuU
+        Date & Time: 29/11/2026, 16:57:53
+        hrs Invoice Value:
+        9,249.00
+        Mode of Payment:
+        Promotion
+        Payment Transaction ID: 2cDFwC7cPCXvoTygBT8S Date & Time: 29/11/2026, 16:57:46
+        hrs
+        Mode of Payment: Credit
+        Card
+        Sold By :
+        SAMPLE RETAIL PRIVATE LIMITED
+        *ASSPL-Amazon Seller Services Pvt. Ltd., ARIPL-Amazon Retail India Pvt. Ltd.
+    """.trimIndent()
+    @Test fun `Amazon invoice with run-together column headings is read, and its payment mode is found`() {
+        val inv = InvoiceParser.parse(amazonRunTogether)
+        assertEquals(listOf("SAMPLE Air Fryer AF100/00, touch panel, 6.2L, Extra Large, 100% Food Safe"), inv.labels())
+        assertEquals(listOf(money("9249")), inv.items.map { it.amount })
+        assertEquals(money("9249"), inv.statedTotal)
+        assertEquals(PaymentMethodType.CREDIT_CARD, inv.paymentType)
+    }
+    @Test fun `an Amazon invoice with an unknown table still offers its printed total`() {
+        val text = """
+            Tax Invoice/Bill of Supply/Cash Memo
+            Order Number: 407-0000000-2222222 Invoice Number : TSTQ-2
+            Order Date: 02.12.2026
+            Item Cost Whatever
+            1 Some product the parser cannot place 4,999.00
+            Invoice Value:
+            4,999.00
+            Mode of Payment: UPI
+            amazon.in
+        """.trimIndent()
+        val inv = InvoiceParser.parse(text)
+        assertEquals(money("4999"), inv.statedTotal)
+        assertEquals(PaymentMethodType.UPI, inv.paymentType)
+    }
+    @Test fun `payment mode is read from Amazon text and ignores promotions`() {
+        fun mode(s: String) = InvoiceParser.parse("amazon.in\n$s").paymentType
+        assertEquals(PaymentMethodType.DEBIT_CARD, mode("Mode of Payment: Debit\nCard"))
+        assertEquals(PaymentMethodType.CASH, mode("Mode of Payment: Cash on Delivery"))
+        assertEquals(null, mode("Mode of Payment:\nPromotion"))
+        assertEquals(null, mode("no payment section"))
+    }
     @Test fun `Amazon file with a fee invoice and a goods invoice adds both`() {
         val fee = """
             Tax Invoice/Bill of Supply/Cash Memo
@@ -306,6 +384,7 @@ class MarketplaceInvoiceTest {
         assertEquals("Clothing and footwear", cat("Sample Men Slim Fit Jeans"))
         assertEquals("Electronics and gadgets", cat("Handsets SAMPLE Phone 5G (Blue, 128 GB)"))
         assertEquals("Home decor and furniture", cat("Sample Engineered Wood 3 Door Wardrobe Walnut with Drawer"))
+        assertEquals("Electronics and gadgets", cat("SAMPLE Air Fryer AF100/00, touch panel, 6.2L, Extra Large, 100% Food Safe"))
         assertTrue(ItemCategorizer.isFee("Shipping & Platform Fees"))
         assertTrue(ItemCategorizer.isFee("Offer Processing Fees"))
     }
